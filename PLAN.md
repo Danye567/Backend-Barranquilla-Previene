@@ -111,7 +111,7 @@ Cada área tiene un responsable. Los demás pueden ayudar, pero esa persona resp
 |---|---|
 | Pantallas | React con TypeScript, Vite y React Router |
 | Mapa | Leaflet con OpenStreetMap |
-| Servidor | Python con FastAPI (ver [decisiones pendientes](#12-decisiones-pendientes)) |
+| Servidor | Python con FastAPI |
 | Base de datos | MySQL/MariaDB con XAMPP |
 | Pruebas de la API | Postman |
 
@@ -155,13 +155,13 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 
 ### Etapa 1. Preparar (martes 8)
 
-- [ ] **1. Repositorios** · Danielis crea los dos e invita al equipo; Anthony sube el plan y la configuración al backend
+- [x] **1. Repositorios** · Danielis crea los dos e invita al equipo; Anthony sube el plan y la configuración al backend
   - Necesita: nada
   - Listo cuando: los cuatro clonaron los dos repositorios y cada uno subió una rama de prueba
-- [ ] **2. Base de datos en el repositorio backend** · Anthony
+- [x] **2. Base de datos en el repositorio backend** · Anthony
   - Necesita: 1
   - Listo cuando: otro integrante crea la base y los 13 totales de `06_comprobacion.sql` le coinciden
-- [ ] **3. Cerrar el modelo de riesgo** · Anthony propone, todos aprueban
+- [x] **3. Cerrar el modelo de riesgo** · Anthony propone, todos aprueban
   - Necesita: nada
   - Listo cuando: cada valor y cada peso está escrito con su razón, y se puede calcular una casa a mano
 - [ ] **4. Servidor encendido** · Isaac y José
@@ -355,25 +355,98 @@ Si el frontend llega a necesitar un `.env`, va en `BARRANQUILLA-PREVIENE/fronten
 
 ## 9. Cálculo del riesgo
 
+La explicación completa, con la razón de cada valor y ejemplos a mano, está en [docs/modelo_riesgo.pdf](docs/modelo_riesgo.pdf) ("Modelo de riesgo explicado paso a paso"). Esta sección resume lo que debe programarse. Los valores van en el archivo de configuración, no dentro de la lógica.
+
 ```text
-Riesgo = Amenaza × (w1 × Vulnerabilidad física + w2 × Vulnerabilidad social) × Exposición
+Riesgo = (Amenaza ÷ 100) × (w1 × Vulnerabilidad física + w2 × Vulnerabilidad social) × Exposición
+w1 = 0,5   w2 = 0,5
 ```
 
-La amenaza y la exposición van de 0 a 1. Las vulnerabilidades van de 0 a 100. `w1` y `w2` suman 1, así que el resultado queda entre 0 y 100.
+La amenaza y las vulnerabilidades van de 0 a 100. La exposición va de 0 a 1. El resultado queda entre 0 y 100.
 
 | Componente | Pregunta | Datos |
 |---|---|---|
-| Amenaza | ¿Qué tan peligroso es el lugar? | Tipo y nivel, distancia al cauce o a la vegetación, pendiente |
-| Vulnerabilidad física | ¿Qué tan frágil es la casa? | Material, estado, ocupación, alcantarillado, eventos previos |
+| Amenaza | ¿Qué tan peligroso es el lugar? | Tipo y nivel, distancia al cauce o a la vegetación, pendiente, muro de contención |
+| Vulnerabilidad física | ¿Qué tan frágil es la casa? | Estado, material, eventos previos, alcantarillado, ocupación |
 | Vulnerabilidad social | ¿Qué tan frágil es la familia? | Menores de 5, adultos mayores, discapacidad, SISBÉN, tenencia |
-| Exposición | ¿Cuántas personas y bienes hay? | Número de personas y uso del inmueble |
+| Exposición | ¿Cuántas personas hay? | Número de personas y uso del inmueble |
+
+### Amenaza
+
+| Nivel | Rango | Distancia al cauce (m) | Distancia a la vegetación (m) | Pendiente (%) |
+|---|---|---|---|---|
+| `alta` | 70 a 100 | 0 a 90 | 0 a 68 | 18,8 a 54,6 |
+| `media` | 40 a 70 | 91 a 220 | 42 a 213 | 4 a 49,1 |
+| `baja` | 10 a 40 | 221 a 388 | 133 a 241 | 4 a 38,7 |
+
+- Inundación e incendio: máximo del rango − 30 × (distancia − límite menor) ÷ (límite mayor − límite menor).
+- Deslizamiento: mínimo del rango + 30 × (pendiente − límite menor) ÷ (límite mayor − límite menor).
+- Deslizamiento con `tiene_muro_contencion` verdadero: la amenaza se multiplica por 0,7.
+- Los límites quedan fijos. Si un valor cae fuera, toma el extremo de su nivel.
+
+### Vulnerabilidad física
+
+| Dato | Valores | Peso |
+|---|---|---|
+| `estado_estructural` | Bueno 20, Regular 60, Malo 100 | 35 % |
+| `material_predominante` | Bloque/concreto 20, Mixto 50, Bahareque 80, Madera 80, Materiales recuperados 100 | 30 % |
+| `eventos_previos` | 0 = 20, 1 = 40, 2 = 60, 3 = 80, 4 o más = 100 | 20 % |
+| `tiene_alcantarillado` | Sí 20, No 100. No aplica en incendio | 10 % |
+| `tipo_ocupacion` | Formal 20, Informal 100 | 5 % |
+
+El año de construcción no entra en el puntaje. Se usa para detectar construcciones nuevas e inconsistencias.
+
+### Vulnerabilidad social
+
+Se calcula para cada hogar, y el inmueble toma **el hogar más frágil**.
+
+| Dato | Valores | Peso |
+|---|---|---|
+| Personas que necesitan ayuda | 20 + 80 × (`menores_5` + `adultos_mayores` + `personas_discapacidad`) ÷ `num_personas`, máximo 100 | 50 % |
+| `grupo_sisben` | A 100, B 75, C 50, D 20. "Sin encuesta" es un dato faltante | 30 % |
+| `tenencia` | Propia 20, Arriendo 60, Familiar/cedida 60, Posesión sin título 100 | 20 % |
+
+Si el inmueble no tiene hogares, la vulnerabilidad social no aplica y la vulnerabilidad es solo la física.
+
+### Exposición
+
+- `Residencial` y `Mixto`: 0,5 + 0,5 × (`num_personas` − 1) ÷ 9, con un máximo de 1.
+- `Comercial`: 0,4 fijo.
+
+### Niveles y posición
+
+| `nivel` | Puntaje |
+|---|---|
+| `critico` | 40 o más |
+| `alto` | De 25 a menos de 40 |
+| `medio` | De 15 a menos de 25 |
+| `bajo` | Menos de 15 |
+
+`posicion` ordena de mayor a menor puntaje. Si hay empate, va primero el inmueble con más personas.
+
+### Explicación del puntaje
+
+Dice qué subió el puntaje: la amenaza, si es alta; los datos de la casa y de la familia con valor de 80 o más, del de mayor peso al de menor; y, si es incompleto, qué dato falta.
 
 ### Reglas ya acordadas
 
 - **No se inventan datos.** Lo que falta queda vacío y genera una alerta para pedir visita.
 - Si falta un dato, su peso se reparte entre los que sí existen y el puntaje se marca como `incompleto`. Nunca se cuenta como cero.
+- Es `incompleto` si falta el material, el estado o el SISBÉN de algún hogar. Que el alcantarillado no aplique en incendio no lo vuelve incompleto.
 - Los locales comerciales sin residentes también tienen riesgo, con menor exposición que una vivienda habitada. Su vulnerabilidad social no aplica.
 - Las inconsistencias se marcan, no se borran.
+
+### Resultados de referencia
+
+Si el programa no da estos resultados, algo está mal.
+
+| Inmueble | Amenaza | Física | Social | Exposición | Puntaje | `nivel` |
+|---|---|---|---|---|---|---|
+| INM-00829 | 100 | 64,4 | 62,5 | 0,67 | 42,3 | `critico` |
+| INM-00002 | 82,7 | 74 | 44,5 | 0,67 | 32,7 | `alto` |
+| INM-00504 | 68,7 | 20 | 38 | 0,67 | 13,3 | `bajo` |
+
+Con los 910 inmuebles: 109 críticos, 297 altos, 292 medios, 212 bajos y 76 incompletos.
 
 ### Medidas del plan (borrador)
 
@@ -475,9 +548,10 @@ Los polígonos de las zonas y los cauces no están en la base. Se leen de `zonas
 
 Cuando se resuelva una, se marca y se actualiza la sección correspondiente.
 
-- [ ] **Lenguaje del servidor.** Por ahora es Python. La alternativa es Node con Express, que Isaac y José ya conocen. Se decide antes de escribir el servidor y bloquea las tareas 4 y 8.
+- [x] **Lenguaje del servidor.** Python con FastAPI, confirmado por el equipo.
 - [ ] **Reparto del servidor.** Qué parte toma Isaac y cuál toma José.
-- [ ] **Valores del modelo.** Valor de cada categoría, pesos, `w1` y `w2`, tabla de exposición y puntajes que separan los niveles.
-- [ ] **Muro de contención.** Si cuenta en la amenaza o en la vulnerabilidad física. Solo puede contarse una vez.
+- [x] **Valores del modelo.** Definidos en la [sección 9](#9-cálculo-del-riesgo). Falta la aprobación de todo el equipo.
+- [x] **Muro de contención.** Cuenta en la amenaza y la multiplica por 0,7. No se cuenta en la vulnerabilidad física.
+- [ ] **Validar dos supuestos con Gestión del Riesgo:** el 30 % que quita el muro y la exposición de 0,4 de los locales.
 - [ ] **Reglas finales de las medidas** y orden de las zonas.
 - [ ] **Código previo de Danielis.** Si se reutiliza algo de su aplicación, confirmar que se permite y declarar qué parte ya existía.
