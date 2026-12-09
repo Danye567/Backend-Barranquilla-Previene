@@ -182,7 +182,7 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 
 ### Etapa 3. Construir lo central (miércoles)
 
-- [ ] **8. Calcular el riesgo** · Anthony
+- [x] **8. Calcular el riesgo** · Anthony
   - Necesita: 2, 3 y la decisión del lenguaje
   - Listo cuando: tres casas dan lo mismo que a mano, y los 910 inmuebles tienen puntaje, nivel, posición y explicación
 - [ ] **9. Mapa, lista y ficha** · Danielis y servidor parte A
@@ -468,7 +468,9 @@ Si a alguien no le dan estos totales, su base de datos no está bien creada.
 | Hogares | 1.220 |
 | Personas | 4.560 |
 | Eventos | 140 |
-| Alertas de calidad | 187 |
+| Alertas de calidad | 187 al crear la base; 226 después de calcular el riesgo |
+
+Al calcular el riesgo, cada inmueble incompleto recibe una alerta `dato_faltante` si no la tenía. Se agregan 39, de hogares con SISBÉN "Sin encuesta", y las alertas quedan en 195 inmuebles. Si se recalcula, no se repiten.
 
 Los datos son sintéticos: los barrios existen, pero los inmuebles, hogares, zonas y eventos son inventados.
 

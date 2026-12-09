@@ -123,6 +123,8 @@ GROUP BY tipo_alerta WITH ROLLUP;
 
 **Debe salir:** 37, 39, 36, 57 y 18, con un total de 187.
 
+Después de calcular el riesgo (`POST /api/riesgos/calcular`), `dato_faltante` sube de 37 a 76 y el total queda en 226: cada inmueble incompleto recibe su alerta, incluidos los 39 con un hogar sin encuesta del SISBÉN.
+
 ## Paso 8. Comprobar todo y subirlo al repositorio
 
 **Archivo:** `06_comprobacion.sql`

@@ -17,5 +17,5 @@ LEFT JOIN (
 WHERE i.num_hogares <> COALESCE(h.hogares, 0)
    OR i.num_personas <> COALESCE(h.personas, 0)
 UNION ALL SELECT 'Zonas (14)', COUNT(*) FROM zonas
-UNION ALL SELECT 'Alertas de calidad (187)', COUNT(*) FROM alertas_calidad
-UNION ALL SELECT 'Inmuebles con alertas (163)', COUNT(DISTINCT id_inmueble) FROM alertas_calidad;
+UNION ALL SELECT 'Alertas de calidad (187; 226 después de calcular el riesgo)', COUNT(*) FROM alertas_calidad
+UNION ALL SELECT 'Inmuebles con alertas (163; 195 después de calcular el riesgo)', COUNT(DISTINCT id_inmueble) FROM alertas_calidad;

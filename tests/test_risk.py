@@ -97,6 +97,35 @@ def test_manual_examples_match_approved_model():
         assert result.incompleto is False
 
 
+def test_exposure_is_between_zero_and_one():
+    # Cuatro personas: 0,5 + 0,5 × 3 ÷ 9 = 0,67 (tabla de referencia del plan).
+    result = calculate_property_risk(property_data(), [household_data()])
+
+    assert float(result.exposicion) == pytest.approx(0.67, abs=0.005)
+
+
+def test_explanation_names_what_raises_the_score():
+    # INM-00002: inundación alta a 52 m, casa en mal estado y de madera (PDF, sección 7).
+    result = calculate_property_risk(property_data(), [household_data()])
+
+    assert result.explicacion.startswith("Está a 52 m del cauce, en amenaza alta.")
+    assert "La casa está en mal estado y es de madera." in result.explicacion
+    assert "Falta" not in result.explicacion
+
+
+def test_explanation_says_what_is_missing():
+    result = calculate_property_risk(
+        property_data(estado_estructural=None),
+        [household_data(grupo_sisben="Sin encuesta")],
+    )
+
+    assert result.incompleto is True
+    assert result.explicacion.endswith(
+        "Falta el estado estructural y el grupo SISBÉN de algún hogar; "
+        "requiere visita de verificación."
+    )
+
+
 def test_missing_physical_inputs_are_reweighted_and_marked_incomplete():
     result = calculate_property_risk(
         property_data(
@@ -137,6 +166,7 @@ def test_fire_excludes_sewer_and_uses_most_vulnerable_household():
         ],
     )
 
-    assert result.exposicion == 40
+    # La exposición va de 0 a 1 (PLAN.md, sección 9); un local comercial vale 0,4.
+    assert float(result.exposicion) == 0.4
     assert result.vulnerabilidad_social == 100
     assert result.incompleto is False
