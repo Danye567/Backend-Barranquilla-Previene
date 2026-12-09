@@ -3,8 +3,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_tables, require_roles
+from app.core.parametros_plan import PLAN_RULES_APPROVED
 from app.database.connection import get_db
 from app.schemas.common import success
+from app.services.plan import generate_and_persist_plan
 
 
 router = APIRouter(prefix="/plan", tags=["planes"])
@@ -47,7 +49,7 @@ def get_intervention_plan(
     rows = session.execute(statement).mappings().all()
     return success(
         [dict(row) for row in rows],
-        meta={"plan_generado": bool(rows), "reglas_aprobadas": False},
+        meta={"plan_generado": bool(rows), "reglas_aprobadas": PLAN_RULES_APPROVED},
     )
 
 
@@ -63,8 +65,13 @@ def simulate_plan(_: dict = Depends(office_user)) -> None:
 
 
 @router.post("/generar")
-def generate_plan(_: dict = Depends(office_user)) -> None:
-    raise HTTPException(
-        status_code=409,
-        detail="No se genera el plan hasta que el equipo apruebe las reglas de intervención y priorización.",
-    )
+def generate_plan(
+    session: Session = Depends(get_db),
+    tables: dict = Depends(get_tables),
+    _: dict = Depends(office_user),
+) -> dict:
+    try:
+        result = generate_and_persist_plan(session, tables)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return success(result)

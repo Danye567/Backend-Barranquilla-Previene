@@ -363,7 +363,13 @@ def _explanation(
 def calculate_property_risk(
     property_row: Mapping[str, Any],
     households: Sequence[Mapping[str, Any]],
+    exposicion_simulada: float | None = None,
 ) -> RiskResult:
+    """Calcula el riesgo de un inmueble.
+
+    exposicion_simulada solo la usa la simulación del plan (reubicar deja la exposición en
+    0). Si no se pasa, la exposición sale de los datos, como siempre.
+    """
     missing: list[str] = []
     threat = _threat(property_row)
     physical, physical_scores = _physical_vulnerability(property_row, missing)
@@ -379,7 +385,9 @@ def calculate_property_risk(
             (social, VULNERABILITY_WEIGHTS["social"]),
         ]
     )
-    exposure = _exposure(property_row)
+    exposure = (
+        _exposure(property_row) if exposicion_simulada is None else exposicion_simulada
+    )
 
     score = threat / 100.0 * vulnerability * exposure
     rounded_score = _rounded(score)
