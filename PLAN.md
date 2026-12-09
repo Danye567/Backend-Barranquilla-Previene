@@ -155,10 +155,10 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 
 ### Etapa 1. Preparar (martes 8)
 
-- [x] **1. Repositorios** · Danielis crea los dos e invita al equipo; Anthony sube el plan y la configuración al backend
+- [ ] **1. Repositorios** · Danielis crea los dos e invita al equipo; Anthony sube el plan y la configuración al backend
   - Necesita: nada
   - Listo cuando: los cuatro clonaron los dos repositorios y cada uno subió una rama de prueba
-- [x] **2. Base de datos en el repositorio backend** · Anthony
+- [ ] **2. Base de datos en el repositorio backend** · Anthony
   - Necesita: 1
   - Listo cuando: otro integrante crea la base y los 13 totales de `06_comprobacion.sql` le coinciden
 - [x] **3. Cerrar el modelo de riesgo** · Anthony propone, todos aprueban
