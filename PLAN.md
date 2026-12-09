@@ -188,7 +188,7 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 - [ ] **9. Mapa, lista y ficha** · Danielis y servidor parte A
   - Necesita: 6 para empezar, 8 para terminar
   - Listo cuando: se filtra, se abre una casa y se entiende su puntaje
-- [ ] **10. Plan y simulación** · Anthony y servidor parte A
+- [x] **10. Plan y simulación** · Anthony y servidor parte A
   - Necesita: 8
   - Listo cuando: las 14 zonas tienen medida, orden y justificación, y se sabe cuántos críticos bajan de nivel
 - [ ] **11. Ingreso, roles y vista pública** · Servidor parte B y Danielis
@@ -448,14 +448,23 @@ Si el programa no da estos resultados, algo está mal.
 
 Con los 910 inmuebles: 109 críticos, 297 altos, 292 medios, 212 bajos y 76 incompletos.
 
-### Medidas del plan (borrador)
+### Medidas del plan
 
-| Medida | Cuándo se recomienda | Qué cambia al simularla |
+Aprobadas por el equipo el 9 de diciembre. Los valores están en `backend/app/core/parametros_plan.py` y la lógica en `backend/app/services/plan.py`. La simulación no tiene fórmulas propias: cambia los datos que la medida mejoraría y recalcula con las mismas funciones de `risk.py`. El plan atiende los inmuebles `critico`.
+
+| Medida | A qué inmueble crítico se aplica | Qué cambia al simularla |
 |---|---|---|
-| `reubicar` | Amenaza alta, casa en mal estado y una obra no bastaría | La exposición pasa a 0 |
-| `mitigar` | Riesgo alto que baja con una obra o un mejoramiento | Baja la amenaza o la vulnerabilidad física |
-| `vigilar` | Construcciones nuevas u ocupación informal | Por definir |
-| `comunicar` | Riesgo medio o bajo, y como apoyo a las demás | Por definir |
+| `mitigar` | Al que deja de ser crítico con la obra | Obra según la amenaza: muro de contención en deslizamiento y alcantarillado en inundación; en incendio no hay dato de obra. Además, `estado_estructural` mejora un paso: Malo pasa a Regular y Regular a Bueno. Si el estado falta, sigue faltando |
+| `reubicar` | Al que tiene amenaza alta y casa en estado Malo, y mitigar no lo saca de crítico | La exposición pasa a 0 |
+| `vigilar` | Medida de la zona cuando ni mitigar ni reubicar bajan sus críticos | Nada en el puntaje: vigilar no cambia amenaza, vulnerabilidad ni exposición |
+| `comunicar` | Apoyo en la justificación de todas las zonas, solo para hogares con `acepta_notificaciones`. Es la medida de una zona sin críticos | Nada en el puntaje, por la misma razón |
+
+- **Una medida por zona:** la que saca más personas de crítico. Si mitigar y reubicar empatan, gana mitigar, que es más barata y menos traumática. Solo se simula esa medida.
+- **Orden de las zonas:** de más a menos personas en inmuebles críticos. Si empatan, por menores de 5, adultos mayores y personas con discapacidad en esos inmuebles; después, por la suma de sus puntajes.
+- **Campos:** `total_inmuebles` y `total_personas` son los totales de la zona y se calculan al consultar. Lo que cubre la medida es `criticos_antes` − `criticos_despues` y `personas_antes` − `personas_despues`; la `justificacion` lo dice en palabras.
+- `POST /api/plan/generar` guarda el plan en `plan_zonas`. `GET /api/plan/simulacion` lo calcula con los datos de hoy, sin guardar.
+
+**Resultado de referencia:** 8 zonas con `mitigar`, 5 con `reubicar` y 1 con `vigilar`. De 109 críticos bajan de nivel 61; las personas en riesgo crítico pasan de 880 a 403.
 
 ### Datos de referencia
 
@@ -555,5 +564,5 @@ Cuando se resuelva una, se marca y se actualiza la sección correspondiente.
 - [x] **Valores del modelo.** Definidos en la [sección 9](#9-cálculo-del-riesgo). Falta la aprobación de todo el equipo.
 - [x] **Muro de contención.** Cuenta en la amenaza y la multiplica por 0,7. No se cuenta en la vulnerabilidad física.
 - [ ] **Validar dos supuestos con Gestión del Riesgo:** el 30 % que quita el muro y la exposición de 0,4 de los locales.
-- [ ] **Reglas finales de las medidas** y orden de las zonas.
+- [x] **Reglas finales de las medidas** y orden de las zonas. Definidas en la [sección 9](#medidas-del-plan).
 - [ ] **Código previo de Danielis.** Si se reutiliza algo de su aplicación, confirmar que se permite y declarar qué parte ya existía.

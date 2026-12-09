@@ -93,7 +93,7 @@ def test_field_role_sees_only_own_visit_routes(api_client):
         app.dependency_overrides.clear()
 
 
-def test_approved_risk_calculation_works_and_plan_remains_blocked(api_client, monkeypatch):
+def test_approved_risk_calculation_and_plan_simulation_work(api_client, monkeypatch):
     app = api_client.app
     app.dependency_overrides[get_current_user] = lambda: {
         "id_usuario": 1,
@@ -119,6 +119,16 @@ def test_approved_risk_calculation_works_and_plan_remains_blocked(api_client, mo
         assert risk.status_code == 200
         assert risk.json()["data"]["total_inmuebles"] == 910
         assert risk.json()["data"]["incompletos"] == 76
-        assert simulation.status_code == 409
+        assert simulation.status_code == 200, simulation.text[:300]
+        data = simulation.json()["data"]
+        totals = data["totales"]
+        assert len(data["zonas"]) == totals["total_zonas"] == 14
+        assert {zone["orden"] for zone in data["zonas"]} == set(range(1, 15))
+        assert all(zone["medida"] and zone["justificacion"] for zone in data["zonas"])
+        assert totals["criticos_antes"] == sum(z["criticos_antes"] for z in data["zonas"])
+        assert totals["criticos_que_bajan"] == (
+            totals["criticos_antes"] - totals["criticos_despues"]
+        )
+        assert totals["personas_despues"] <= totals["personas_antes"]
     finally:
         app.dependency_overrides.clear()
