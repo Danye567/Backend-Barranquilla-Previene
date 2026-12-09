@@ -6,7 +6,7 @@ from app.core.dependencies import get_tables, require_roles
 from app.core.parametros_plan import PLAN_RULES_APPROVED
 from app.database.connection import get_db
 from app.schemas.common import success
-from app.services.plan import generate_and_persist_plan
+from app.services.plan import generate_and_persist_plan, simulate_plan
 
 
 router = APIRouter(prefix="/plan", tags=["planes"])
@@ -54,14 +54,16 @@ def get_intervention_plan(
 
 
 @router.get("/simulacion")
-def simulate_plan(_: dict = Depends(office_user)) -> None:
-    raise HTTPException(
-        status_code=409,
-        detail=(
-            "Simulación bloqueada: faltan reglas aprobadas para las medidas y sus "
-            "efectos sobre amenaza, vulnerabilidad y exposición."
-        ),
-    )
+def get_plan_simulation(
+    session: Session = Depends(get_db),
+    tables: dict = Depends(get_tables),
+    _: dict = Depends(office_user),
+) -> dict:
+    try:
+        result = simulate_plan(session, tables)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return success(result)
 
 
 @router.post("/generar")

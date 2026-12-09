@@ -125,6 +125,8 @@ GROUP BY tipo_alerta WITH ROLLUP;
 
 Después de calcular el riesgo (`POST /api/riesgos/calcular`), `dato_faltante` sube de 37 a 76 y el total queda en 226: cada inmueble incompleto recibe su alerta, incluidos los 39 con un hogar sin encuesta del SISBÉN.
 
+Después, genera el plan (`POST /api/plan/generar`). `plan_zonas` debe quedar con 14 filas: 8 zonas con `mitigar`, 5 con `reubicar` y 1 con `vigilar`, y en total 109 críticos antes y 48 después.
+
 ## Paso 8. Comprobar todo y subirlo al repositorio
 
 **Archivo:** `06_comprobacion.sql`

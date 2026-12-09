@@ -315,6 +315,19 @@ def generate_and_persist_plan(session: Session, tables: dict[str, Any]) -> dict[
     return plan_summary(plans)
 
 
+def simulate_plan(session: Session, tables: dict[str, Any]) -> dict[str, Any]:
+    """Simula el plan con los datos de hoy, sin guardar nada.
+
+    Usa las mismas funciones que el plan guardado: si una visita cambió un dato, la
+    simulación ya lo refleja aunque el plan no se haya vuelto a generar.
+    """
+    plans = _load_plan_data(session, tables)
+    return {
+        "zonas": [plan.database_values() for plan in plans],
+        "totales": plan_summary(plans),
+    }
+
+
 def plan_summary(plans: Sequence[ZonePlan]) -> dict[str, Any]:
     """Totales del plan: zonas por medida y críticos y personas, antes y después."""
     criticos_antes = sum(plan.criticos_antes for plan in plans)
