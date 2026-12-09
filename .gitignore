@@ -1,0 +1,29 @@
+# Contraseñas y configuración de cada computador
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node y React
+node_modules/
+dist/
+*.local
+
+# Registros
+*.log
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Configuración personal de Claude Code
+.claude/settings.local.json
+CLAUDE.local.md
