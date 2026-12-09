@@ -21,6 +21,7 @@ Para ejecutar un archivo `.sql` hay dos formas que dan el mismo resultado: impor
 | `04_tablas_sistema.sql` | Crea las tablas propias del sistema | 6 |
 | `05_alertas.sql` | Genera las alertas de calidad | 7 |
 | `respaldo_completo.sql` | Copia de la base ya terminada | Plan B |
+| `respaldo_xampp_completo.sql` | Exportación de XAMPP con las 13 tablas, incluidas las temporales | Respaldo completo |
 
 ## Paso 1. Crear la base de datos
 
@@ -134,6 +135,10 @@ GROUP BY tipo_alerta WITH ROLLUP;
 ## Plan B: si algo falla o no hay tiempo
 
 `respaldo_completo.sql` contiene las 10 tablas ya limpias y con las alertas. Haz el paso 1, haz clic en `barranquilla_previene` e importa ese archivo. Reemplaza los pasos 2 a 7. No trae las tablas temporales.
+
+## Exportación completa de XAMPP
+
+`respaldo_xampp_completo.sql` es la exportación de las 13 tablas de esta guía, con sus datos actuales e incluyendo las tres tablas temporales. Impórtala desde phpMyAdmin con **Importar** para restaurar la base completa. Al hacerlo se reemplazan las tablas del mismo nombre, incluidos usuarios, visitas y resultados; no la importes sobre una base que tenga cambios que quieras conservar.
 
 ## Si sale un error
 

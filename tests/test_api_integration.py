@@ -1,0 +1,124 @@
+from app.core.dependencies import get_current_user
+
+
+def test_health_and_existing_schema(api_client):
+    response = api_client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_public_geojson_contains_aggregates_only(api_client):
+    response = api_client.get("/api/publico/zonas")
+
+    assert response.status_code == 200
+    geojson = response.json()
+    assert geojson["type"] == "FeatureCollection"
+    assert len({feature["properties"]["id_zona"] for feature in geojson["features"]}) == 14
+    assert all(feature["geometry"]["type"] == "Polygon" for feature in geojson["features"])
+
+    personal_fields = {
+        "id_inmueble",
+        "id_hogar",
+        "direccion_aprox",
+        "telefono_enmascarado",
+        "acepta_notificaciones",
+    }
+    for feature in geojson["features"]:
+        assert personal_fields.isdisjoint(feature["properties"])
+        assert "total_inmuebles" in feature["properties"]
+        assert "total_personas" in feature["properties"]
+    assert isinstance(geojson["meta"]["riesgo_calculado"], bool)
+
+
+def test_private_endpoints_require_login(api_client):
+    for path in (
+        "/api/inmuebles",
+        "/api/hogares",
+        "/api/usuarios",
+        "/api/alertas",
+        "/api/indicadores",
+        "/api/mapa",
+    ):
+        response = api_client.get(path)
+        assert response.status_code == 401, (path, response.text)
+
+
+def test_office_read_routes_work_against_existing_database(api_client):
+    app = api_client.app
+    app.dependency_overrides[get_current_user] = lambda: {
+        "id_usuario": 1,
+        "nombre": "Prueba",
+        "usuario": "oficina_test",
+        "rol": "oficina",
+        "activo": 1,
+    }
+    try:
+        paths = (
+            "/api/usuarios",
+            "/api/inmuebles?page_size=5",
+            "/api/hogares?page_size=5",
+            "/api/zonas",
+            "/api/eventos",
+            "/api/alertas",
+            "/api/plan",
+            "/api/visitas",
+            "/api/historial",
+            "/api/indicadores",
+            "/api/dashboard",
+            "/api/riesgos",
+            "/api/resultados.csv",
+            "/api/mapa",
+        )
+        for path in paths:
+            response = api_client.get(path)
+            assert response.status_code == 200, (path, response.text[:300])
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_field_role_sees_only_own_visit_routes(api_client):
+    app = api_client.app
+    app.dependency_overrides[get_current_user] = lambda: {
+        "id_usuario": 1,
+        "nombre": "Campo",
+        "usuario": "campo_test",
+        "rol": "campo",
+        "activo": 1,
+    }
+    try:
+        assert api_client.get("/api/mis-visitas").status_code == 200
+        assert api_client.get("/api/historial").status_code == 200
+        assert api_client.get("/api/usuarios").status_code == 403
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_approved_risk_calculation_works_and_plan_remains_blocked(api_client, monkeypatch):
+    app = api_client.app
+    app.dependency_overrides[get_current_user] = lambda: {
+        "id_usuario": 1,
+        "nombre": "Oficina",
+        "usuario": "oficina_test",
+        "rol": "oficina",
+        "activo": 1,
+    }
+    monkeypatch.setattr(
+        "app.api.v1.riesgos.calculate_and_persist_risks",
+        lambda _session, _tables: {
+            "total_inmuebles": 910,
+            "por_nivel": {"critico": 10, "alto": 20, "medio": 30, "bajo": 850},
+            "incompletos": 76,
+            "alertas_creadas": 39,
+            "usuarios_campo_activos": 0,
+            "visitas_por_asignar": 76,
+        },
+    )
+    try:
+        risk = api_client.post("/api/riesgos/calcular")
+        simulation = api_client.get("/api/plan/simulacion")
+        assert risk.status_code == 200
+        assert risk.json()["data"]["total_inmuebles"] == 910
+        assert risk.json()["data"]["incompletos"] == 76
+        assert simulation.status_code == 409
+    finally:
+        app.dependency_overrides.clear()
