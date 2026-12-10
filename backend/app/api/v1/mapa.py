@@ -58,28 +58,35 @@ def public_zones(
         .group_by(properties.c.id_zona)
     ).mappings().all()
     totals_by_zone = {row["id_zona"]: dict(row) for row in totals}
-    critical_by_zone: dict[str, int] = {}
-    if risk_results_exist:
-        critical_rows = session.execute(
-            select(risks.c.id_inmueble, properties.c.id_zona)
-            .select_from(risks.join(
-                properties, risks.c.id_inmueble == properties.c.id_inmueble
-            ))
-            .where(risks.c.nivel == "critico")
-        ).all()
-        for _, zone_id in critical_rows:
-            critical_by_zone[zone_id] = critical_by_zone.get(zone_id, 0) + 1
+    level_by_zone = _levels_by_group(session, properties, risks, properties.c.id_zona) if risk_results_exist else {}
+    plans = tables["plan_zonas"]
+    plan_by_zone = {
+        row["id_zona"]: row
+        for row in session.execute(select(plans.c.id_zona, plans.c.orden, plans.c.medida)).mappings()
+    }
 
     result = []
     for feature in features:
         source_properties = feature.get("properties") or {}
         zone_id = source_properties.get("id_zona")
+        if source_properties.get("elemento") == "cauce":
+            # Los cauces son geografía pública: se dibujan en el mapa sin datos de inmuebles.
+            result.append(
+                {
+                    "type": "Feature",
+                    "geometry": feature.get("geometry"),
+                    "properties": {"id_zona": zone_id, "elemento": "cauce"},
+                }
+            )
+            continue
         if source_properties.get("elemento") != "zona" or zone_id not in zone_by_id:
             continue
         zone = zone_by_id[zone_id]
         aggregate = totals_by_zone.get(
             zone_id, {"total_inmuebles": 0, "total_personas": 0}
         )
+        levels = level_by_zone.get(zone_id, {})
+        plan = plan_by_zone.get(zone_id)
         result.append(
             {
                 "type": "Feature",
@@ -89,10 +96,15 @@ def public_zones(
                     "nombre_zona": zone["nombre_zona"],
                     "tipo_amenaza": zone["tipo_amenaza"],
                     "localidad": zone["localidad"],
+                    "barrios": source_properties.get("barrios"),
                     "nivel_amenaza": source_properties.get("nivel_amenaza"),
-                    "total_inmuebles": aggregate["total_inmuebles"],
-                    "total_personas": aggregate["total_personas"],
-                    "total_criticos": critical_by_zone.get(zone_id, 0),
+                    "elemento": "zona",
+                    "total_inmuebles": int(aggregate["total_inmuebles"]),
+                    "total_personas": int(aggregate["total_personas"]),
+                    "total_criticos": levels.get("critico", 0),
+                    "total_altos": levels.get("alto", 0),
+                    "orden": plan["orden"] if plan else None,
+                    "medida": plan["medida"] if plan else None,
                 },
             }
         )
@@ -101,6 +113,69 @@ def public_zones(
         "features": result,
         "meta": {"riesgo_calculado": risk_results_exist},
     }
+
+
+# Un barrio con menos de este número de inmuebles en riesgo alto o crítico no muestra la cifra
+# exacta en la vista pública: con números tan pequeños se podría adivinar de qué casa se trata.
+MINIMO_PUBLICO = 5
+
+
+def _levels_by_group(session: Session, properties, risks, group_column) -> dict[str, dict[str, int]]:
+    """Cuántos inmuebles hay en cada nivel de riesgo, por zona o por barrio."""
+    rows = session.execute(
+        select(group_column.label("grupo"), risks.c.nivel, func.count().label("total"))
+        .select_from(risks.join(properties, risks.c.id_inmueble == properties.c.id_inmueble))
+        .group_by(group_column, risks.c.nivel)
+    ).mappings()
+    result: dict[str, dict[str, int]] = {}
+    for row in rows:
+        result.setdefault(row["grupo"], {})[row["nivel"]] = int(row["total"])
+    return result
+
+
+@router.get("/publico/barrios")
+def public_neighborhoods(
+    session: Session = Depends(get_db),
+    tables: dict = Depends(get_tables),
+) -> dict:
+    """Totales por barrio para la vista pública (R8): nunca datos de un inmueble o de un hogar."""
+    properties = tables["inmuebles"]
+    risks = tables["resultados_riesgo"]
+    risk_results_exist = MODEL_APPROVED and bool(
+        session.scalar(select(func.count()).select_from(risks))
+    )
+    rows = session.execute(
+        select(
+            properties.c.barrio,
+            properties.c.localidad,
+            func.count().label("total_inmuebles"),
+            func.group_concat(properties.c.id_zona.distinct()).label("zonas"),
+        )
+        .group_by(properties.c.barrio, properties.c.localidad)
+        .order_by(properties.c.barrio)
+    ).mappings().all()
+    levels = _levels_by_group(session, properties, risks, properties.c.barrio) if risk_results_exist else {}
+    result = []
+    for row in rows:
+        level = levels.get(row["barrio"], {})
+        high = level.get("critico", 0) + level.get("alto", 0)
+        total = int(row["total_inmuebles"])
+        hidden = 0 < high < MINIMO_PUBLICO
+        result.append(
+            {
+                "barrio": row["barrio"],
+                "localidad": row["localidad"],
+                "zonas": sorted((row["zonas"] or "").split(",")) if row["zonas"] else [],
+                "total_inmuebles": total,
+                # None cuando la cifra es menor que MINIMO_PUBLICO: la pantalla muestra "menos de 5".
+                "total_alto_o_critico": None if hidden else high,
+                "pct_alto_o_critico": None if hidden or not total else round(100 * high / total, 1),
+            }
+        )
+    return success(
+        result,
+        meta={"riesgo_calculado": risk_results_exist, "minimo_publico": MINIMO_PUBLICO},
+    )
 
 
 @router.get("/mapa")

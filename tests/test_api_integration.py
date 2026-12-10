@@ -13,8 +13,11 @@ def test_public_geojson_contains_aggregates_only(api_client):
     assert response.status_code == 200
     geojson = response.json()
     assert geojson["type"] == "FeatureCollection"
-    assert len({feature["properties"]["id_zona"] for feature in geojson["features"]}) == 14
-    assert all(feature["geometry"]["type"] == "Polygon" for feature in geojson["features"])
+    zones = [f for f in geojson["features"] if f["properties"]["elemento"] == "zona"]
+    rivers = [f for f in geojson["features"] if f["properties"]["elemento"] == "cauce"]
+    assert len({feature["properties"]["id_zona"] for feature in zones}) == 14
+    assert all(feature["geometry"]["type"] == "Polygon" for feature in zones)
+    assert rivers and all(set(f["properties"]) == {"id_zona", "elemento"} for f in rivers)
 
     personal_fields = {
         "id_inmueble",
@@ -25,9 +28,30 @@ def test_public_geojson_contains_aggregates_only(api_client):
     }
     for feature in geojson["features"]:
         assert personal_fields.isdisjoint(feature["properties"])
-        assert "total_inmuebles" in feature["properties"]
-        assert "total_personas" in feature["properties"]
+    for feature in zones:
+        props = feature["properties"]
+        for field in ("total_inmuebles", "total_personas", "total_criticos", "total_altos"):
+            assert isinstance(props[field], int)
+        assert "orden" in props and "medida" in props
     assert isinstance(geojson["meta"]["riesgo_calculado"], bool)
+
+
+def test_public_neighborhoods_hide_small_counts(api_client):
+    response = api_client.get("/api/publico/barrios")
+
+    assert response.status_code == 200
+    body = response.json()
+    minimum = body["meta"]["minimo_publico"]
+    assert body["data"]
+    for row in body["data"]:
+        assert set(row) == {
+            "barrio", "localidad", "zonas", "total_inmuebles",
+            "total_alto_o_critico", "pct_alto_o_critico",
+        }
+        high = row["total_alto_o_critico"]
+        assert high is None or high == 0 or high >= minimum
+        if high is None:
+            assert row["pct_alto_o_critico"] is None
 
 
 def test_private_endpoints_require_login(api_client):
