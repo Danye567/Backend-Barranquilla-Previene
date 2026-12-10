@@ -89,6 +89,7 @@ Imágenes satelitales o de drones, integración real con sistemas de la Alcaldí
 | Modelo de riesgo y archivo de resultados | Anthony |
 | Plan por zona | Anthony |
 | Documento de integración, máximo 3 páginas | Anthony, con aportes de Isaac y José |
+| Video de la demo, para subir con los repositorios | José |
 | Pitch de 5 minutos con demo, más 2 minutos de preguntas | Anthony presenta, Danielis maneja la demo |
 | Proyecto en DoraHacks, con los cuatro registrados | Danielis |
 
@@ -155,7 +156,7 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 
 ### Etapa 1. Preparar (martes 8)
 
-- [ ] **1. Repositorios** · Danielis crea los dos e invita al equipo; Anthony sube el plan y la configuración al backend
+- [x] **1. Repositorios** · Danielis crea los dos e invita al equipo; Anthony sube el plan y la configuración al backend
   - Necesita: nada
   - Listo cuando: los cuatro clonaron los dos repositorios y cada uno subió una rama de prueba
 - [x] **2. Base de datos en el repositorio backend** · Anthony
@@ -212,9 +213,13 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 
 ### Etapa 5. Entregar (jueves)
 
-- [ ] **16. Documentos y pitch** · Según la tabla de entregables
+- [ ] **16. Documentos, video y pitch** · Según la tabla de entregables
   - Se empieza el miércoles
   - Listo cuando: todo está en DoraHacks y el pitch se ensayó completo
+  - [ ] Documento de integración · Anthony
+  - [ ] Video de la demo · José
+  - [ ] Guion y presentación del pitch · Anthony
+  - [ ] Proyecto en DoraHacks con los dos repositorios, el documento y el video · Danielis
 
 ### Metas por hora
 
@@ -234,37 +239,68 @@ Se recorta en este orden: publicar en internet, bonus, gráficos, filtros secund
 
 **No se recorta:** mapa, explicación del puntaje, plan, simulación ni separación de roles.
 
-### Estado al jueves 10, 9:30 a. m.
+### Estado al jueves 10, 3:30 p. m.: código cerrado
 
 **Si eres un agente o un integrante que acaba de hacer `git pull`, empieza aquí.**
 
-**Listo y en `main` de los dos repositorios:**
-- Tareas 2 a 5 y 7 a 12. El servidor tiene todas las rutas de la [sección 11](#11-rutas-de-la-api).
-- **Todas las pantallas leen datos reales del servidor.** El panel de funcionarios usa `/api/mapa`, `/api/riesgos`, `/api/plan`, `/api/plan/simulacion`, `/api/indicadores` y `/api/alertas`. La vista pública usa `/api/publico/zonas` y `/api/publico/barrios`. La pestaña "Plan por zona" usa `/api/plan`.
-- Se borraron `funcionario.json` y `publico.json`. El frontend ya no lleva datos de inmuebles ni de hogares: **no se vuelven a agregar archivos de datos al frontend.**
-- Las pantallas muestran solo lo que calcula el modelo aprobado: 109 críticos, 880 personas en crítico y 61 críticos que bajan con el plan. Se quitaron los costos, las fases y el escenario conservador del modelo anterior, porque no se calculan.
-- No hay datos de lluvia. Las pestañas "Alertas de lluvia" muestran un aviso y no inventan cifras.
+El código está terminado en `main` de los dos repositorios. **Ya no entra código nuevo.** Solo se corrige lo que rompa la demo. Lo que falta son entregables, no funciones:
+
+| Falta | Responsable |
+|---|---|
+| Documento de integración, máximo 3 páginas | Anthony, con el aporte de Isaac en [`docs/aporte_integracion_backend.md`](docs/aporte_integracion_backend.md) |
+| Video de la demo, para subir con los repositorios | José |
+| Presentación y guion del pitch | Anthony |
+| Subir todo a DoraHacks, con los cuatro registrados | Danielis |
+
+**Dónde se cumple cada requerimiento.** Sirve para el documento de integración y para la demo.
+
+| # | Dónde está | Cómo se comprueba |
+|---|---|---|
+| R1 | `database/03_limpieza.sql` y `05_alertas.sql` | Quita 5 duplicados, corrige 3 coordenadas invertidas, unifica 6 barrios y deja vacíos los 37 datos que faltan. Pantalla "Modelo y calidad" |
+| R2 | Pantalla "Inicio" del panel de oficina (mapa y detalle) y "Mapa de zonas" de la vista pública | Zonas, cauces e inmuebles coloreados por `nivel` |
+| R3 | `backend/app/services/risk.py`, con los valores en el archivo de configuración | Las pruebas comparan INM-00829, INM-00002 e INM-00504 con el cálculo a mano |
+| R4 | Pantalla "Lista priorizada", paginada | Filtros por localidad, barrio, zona y tipo de amenaza |
+| R5 | Ficha del inmueble, dentro del mapa y de la lista | Campo `explicacion` |
+| R6 | Pantalla "Plan por zona" | 14 zonas con medida, orden, justificación y simulación |
+| R7 | Pantalla "Indicadores y metas" | 109 críticos, 880 personas en crítico; con el plan bajan 61 críticos y quedan 403 personas |
+| R8 | Rutas `/api/publico/*`. Pruebas en `tests/test_api_integration.py` y `tests/test_security.py` | Sin sesión, las rutas de oficina responden 401; un funcionario de campo no ve visitas ajenas ni la lista de usuarios. Los barrios con menos de 5 casos no publican la cifra |
+
+**Adicionales, también terminados:**
+- Visitas: la oficina las asigna en "Centro comunitario" y el funcionario de campo las completa en "Mis visitas", desde el celular. Al guardar, el puntaje se recalcula.
+- Carga masiva: en "Modelo y calidad". Muestra los errores del archivo y solo guarda al confirmar.
+- Bonus: ficha imprimible para la familia.
+- La regla de `acepta_notificaciones` se cumple en "Centro comunitario": la simulación de avisos solo cuenta los hogares que aceptaron, y el servidor solo entrega el total por zona.
+
+**Lo que hay que decir con honestidad en el documento y en el pitch:**
+- Los datos son sintéticos (ver la [sección 9](#datos-de-referencia)).
+- No hay datos de lluvia. En la vista pública, "Alertas" lo avisa y no inventa cifras. En "Centro comunitario", la lluvia y los avisos son simulaciones locales y no envían mensajes reales.
+- Los costos de "Centro comunitario" son valores que escribe el usuario para comparar. No son presupuestos oficiales y el modelo no los calcula.
+- El 30 % que quita el muro y la exposición de 0,4 de los locales siguen sin validar con Gestión del Riesgo (ver la [sección 12](#12-decisiones-pendientes)).
+- La geografía de Campo Alegre se ajustó dentro del límite oficial del POT (`07_corregir_geografia_campo_alegre.sql`). Sus 70 inmuebles pasaron de la localidad Metropolitana a Norte-Centro Histórico. Los puntajes no cambian, porque el modelo no usa la localidad.
+
+**Detalles conocidos que no afectan la demo:**
+- `tests/test_geospatial_fixture.py` busca el frontend en una carpeta llamada `Frontend-Barranquilla-Previene`. Con la carpeta `frontend` de la [sección 6](#6-cómo-trabajamos-con-git) esa prueba falla. Las otras 26 pruebas pasan, y las dos copias de `zonas_amenaza.geojson` tienen el mismo contenido.
+- El `README.md` del frontend todavía dice que la carga masiva no tiene pantalla, y lista "Barrios" y "¿Qué hacer?" como ventanas. Hoy "Barrios" se abre como ventana emergente desde el mapa y "¿Qué hacer?" está dentro de "Alertas".
+- `frontend/PLAN.md` es una copia vieja del martes. El plan que vale es este.
 
 **Cómo arrancar en cada computador:**
 1. En `backend` y en `frontend`: `git switch main` y `git pull`.
 2. Encender MySQL en XAMPP.
 3. Servidor, desde `backend/backend`: `python -m uvicorn app.main:app --port 8000 --reload`.
 4. Pantallas, desde `frontend/BARRANQUILLA-PREVIENE/frontend`: `npm install` (solo la primera vez) y `npm run dev`.
-5. Solo la primera vez: un `JWT_SECRET` de al menos 32 caracteres en el `.env`, `python -m app.utils.create_admin`, y después `POST /api/riesgos/calcular` y `POST /api/plan/generar`.
+5. Solo la primera vez: un `JWT_SECRET` de al menos 32 caracteres en el `.env`, `python -m app.utils.create_admin`, `07_corregir_geografia_campo_alegre.sql` si la base se creó antes del jueves, y después `POST /api/riesgos/calcular` y `POST /api/plan/generar`.
+6. Para la demo del rol `campo` hace falta un usuario de campo, creado con `POST /api/usuarios`, y una visita asignada desde "Centro comunitario".
 
-**Reparto de las pantallas por ventana.** Cada archivo tiene un solo dueño. Para cambiar un archivo de otro, se le avisa primero por WhatsApp. Las rutas son dentro de `BARRANQUILLA-PREVIENE/frontend/src/`.
+**Quién hizo cada parte.** Sirve para responder preguntas del jurado. Las rutas son dentro de `BARRANQUILLA-PREVIENE/frontend/src/`.
 
-| Quién | Ventanas | Sus archivos |
-|---|---|---|
-| Danielis y José | Toda la vista pública (Inicio, Mapa de zonas, Barrios, Alertas de lluvia, ¿Qué hacer?), Ingreso, encabezado y menú. "Alertas de lluvia" del panel de oficina. README del frontend | `modules/publico/*`, `modules/auth/pages/*`, `modules/dashboard/pages/Home.tsx`, los `nav.ts`, `modules/funcionario/vistas/AlertasLluvia.tsx`, el CSS general (`index.css`, `App.css`, `dashboard.css`, `funcionario.css`, `publico.css`) y `README.md` |
-| Isaac | Mapa y detalle (con la ficha), ficha imprimible para la familia y Lista priorizada. Errores del servidor | `modules/funcionario/vistas/MapaDetalle.tsx`, `Ficha.tsx`, `ListaPriorizada.tsx`, `Filtros.tsx` y `contexto.ts`, `modules/funcionario/MapaInmuebles.tsx`. En el backend, `backend/` |
-| Anthony | Plan por zona, Indicadores y metas, Modelo y calidad, notificaciones. Conexión con el servidor: quien necesite un dato nuevo se lo pide | `modules/planificacion/*`, `modules/funcionario/vistas/Indicadores.tsx`, `ModeloCalidad.tsx`, `modules/funcionario/Notificaciones.tsx`, `modules/funcionario/datos.ts`, `modules/funcionario/FuncionarioPanel.tsx`, `services/api.ts` |
+| Quién | Qué hizo |
+|---|---|
+| Anthony | Base de datos y limpieza, modelo de riesgo, plan y simulación. Pantallas "Plan por zona", "Indicadores y metas", "Modelo y calidad" (con la carga masiva), "Alertas" y la conexión con el servidor (`services/api.ts`) |
+| Isaac | Servidor completo (partes A y B), pruebas y ejemplos de la API, ajuste geográfico de Campo Alegre. Pantallas "Mapa y detalle", ficha imprimible, "Lista priorizada", "Centro comunitario" y "Mis visitas" |
+| Danielis | Diseño, proyecto de pantallas, vista pública (Inicio, Mapa de zonas, Barrios), ingreso, encabezado y menú |
+| José | Video de la demo |
 
-- `modules/funcionario/vistas/comunes.tsx` (insignia de nivel, tarjetas y barras) lo usa cualquiera. Para cambiarlo, se avisa al grupo.
-- Los estilos nuevos de una ventana van en un archivo `.css` propio de esa ventana. Los cambios al CSS general se le piden a Danielis.
-- Si una ventana necesita un dato que el servidor no envía, se le pide a Anthony; si hay un error en el servidor, a Isaac. No se agregan archivos de datos al frontend.
-
-**Ciclo de Git hasta la entrega.** Se trabaja directo en `main`, sin pull request, cada 20 o 30 minutos:
+**Ciclo de Git hasta la entrega.** Se trabaja directo en `main`, sin pull request:
 
 ```bash
 git pull
@@ -279,18 +315,7 @@ Si `git pull` muestra un conflicto, no se borra el código del otro: se llama al
 
 **Cómo se reporta un detalle:** por WhatsApp, con el formato `[Ventana] – qué pasa – a quién le toca`. Por ejemplo: `[Lista priorizada] – la columna "Principal causa" se corta – Isaac`.
 
-**Horarios del jueves:**
-
-| Hora | Regla |
-|---|---|
-| Hasta las 10:00 a. m. | Funciones y ajustes |
-| 10:00 a. m. a 12:00 m. | Solo correcciones y diseño, nada nuevo |
-| 12:00 m. | Último `git push` de pantallas. Después solo se arregla lo que esté roto en la demo |
-| Después del almuerzo | Documento de integración, DoraHacks y ensayo del pitch |
-
-**No alcanza antes de las 10:00 a. m. y se recorta:** pantallas de visitas, carga masiva y funcionario de campo. Sus rutas ya existen en el servidor y en la demo se muestran desde `http://localhost:8000/docs`.
-
-**Abiertas:** tareas 1 y 16.
+**Abierta:** solo la tarea 16 (documentos, video y pitch).
 
 ## 6. Cómo trabajamos con Git
 
@@ -566,6 +591,7 @@ Si necesitas un campo nuevo, primero se agrega aquí.
 | Visitas: datos de la casa | `material_predominante`, `estado_estructural`, `tiene_alcantarillado` |
 | Visitas: datos de cada hogar | `num_personas`, `menores_5`, `adultos_mayores`, `personas_discapacidad`, `acepta_notificaciones` |
 | Carga masiva | `tipo_archivo`, `filas_leidas`, `filas_validas`, `errores` |
+| Centro comunitario: avisos | `id_zona`, `hogares_consentidos`. Solo el total por zona de hogares con `acepta_notificaciones` en verdadero |
 
 En una visita, las personas se registran por hogar. El sistema suma los hogares y actualiza los totales del inmueble.
 
@@ -612,6 +638,8 @@ Los polígonos de las zonas y los cauces no están en la base. Se leen de `zonas
 | `GET /api/visitas` | `oficina` | Lista de visitas |
 | `POST /api/visitas` | `oficina` | Crea y asigna una visita |
 | `GET /api/mis-visitas` | `campo` | Solo las visitas de ese funcionario |
+| `GET /api/mis-visitas/{id}` | `campo`, si la tiene asignada | La visita, los datos de la casa y sus hogares, para llenar el formulario |
+| `GET /api/hogares/consentimiento-por-zona` | `oficina` | Total por zona de hogares que aceptaron notificaciones |
 | `PUT /api/visitas/{id}` | `campo`, si la tiene asignada | Guarda la visita y devuelve el puntaje nuevo |
 | `POST /api/cargas` | `oficina` | Revisa el archivo y guarda solo al confirmar |
 
@@ -620,9 +648,9 @@ Los polígonos de las zonas y los cauces no están en la base. Se leen de `zonas
 Cuando se resuelva una, se marca y se actualiza la sección correspondiente.
 
 - [x] **Lenguaje del servidor.** Python con FastAPI, confirmado por el equipo.
-- [ ] **Reparto del servidor.** Qué parte toma Isaac y cuál toma José.
-- [x] **Valores del modelo.** Definidos en la [sección 9](#9-cálculo-del-riesgo). Falta la aprobación de todo el equipo.
+- [x] **Reparto del servidor.** Isaac hizo las partes A y B. José prepara el video de la demo.
+- [x] **Valores del modelo.** Definidos en la [sección 9](#9-cálculo-del-riesgo) y usados por el equipo en la entrega.
 - [x] **Muro de contención.** Cuenta en la amenaza y la multiplica por 0,7. No se cuenta en la vulnerabilidad física.
-- [ ] **Validar dos supuestos con Gestión del Riesgo:** el 30 % que quita el muro y la exposición de 0,4 de los locales.
+- [ ] **Validar dos supuestos con Gestión del Riesgo:** el 30 % que quita el muro y la exposición de 0,4 de los locales. No se alcanza antes de la entrega: se declara como limitación en el documento de integración y se propone como primer paso con la Alcaldía.
 - [x] **Reglas finales de las medidas** y orden de las zonas. Definidas en la [sección 9](#medidas-del-plan).
 - [ ] **Código previo de Danielis.** Si se reutiliza algo de su aplicación, confirmar que se permite y declarar qué parte ya existía.
