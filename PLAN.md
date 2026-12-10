@@ -158,7 +158,7 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 - [ ] **1. Repositorios** · Danielis crea los dos e invita al equipo; Anthony sube el plan y la configuración al backend
   - Necesita: nada
   - Listo cuando: los cuatro clonaron los dos repositorios y cada uno subió una rama de prueba
-- [ ] **2. Base de datos en el repositorio backend** · Anthony
+- [x] **2. Base de datos en el repositorio backend** · Anthony
   - Necesita: 1
   - Listo cuando: otro integrante crea la base y los 13 totales de `06_comprobacion.sql` le coinciden
 - [x] **3. Cerrar el modelo de riesgo** · Anthony propone, todos aprueban
@@ -233,6 +233,26 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 Se recorta en este orden: publicar en internet, bonus, gráficos, filtros secundarios y gestión de visitas.
 
 **No se recorta:** mapa, explicación del puntaje, plan, simulación ni separación de roles.
+
+### Estado al miércoles 9 en la noche
+
+**Listo:**
+- Tareas 2, 3, 8 y 10. La 10 está en el PR de la rama `datos/plan-simulacion` del backend.
+- Conexión del frontend con la API, en el PR de la rama `frontend/conexion-api` del frontend: proxy de Vite hacia el servidor, ingreso real con cookie, botón Salir, panel de oficina solo para el rol `oficina` y la pestaña "Plan por zona" con datos reales.
+
+**Por confirmar con su responsable:** tareas 1, 4, 5 y 7.
+
+**Falta para el jueves antes de las 10:00 a. m.:**
+1. Revisar y unir los dos PR.
+2. **Privacidad (R8 y tareas 9, 11 y 12).** El panel de funcionarios lee `funcionario.json`, que va dentro del frontend. Cualquiera puede descargarlo sin ingresar, y trae los 910 inmuebles con dirección, coordenadas y personas vulnerables. Sus cifras salen de otro modelo: 43 críticos, cuando el aprobado da 109. Hay que pasar el panel a `/api/mapa`, `/api/inmuebles` e `/api/indicadores` y borrar el JSON.
+3. **Vista pública.** Lee `publico.json` en lugar de `GET /api/publico/zonas`. A la ruta le faltan `total_altos`, `orden` y `medida`, que se toman de `plan_zonas`, y `total_personas` llega como texto en lugar de número. Hay que decidir qué hacer con los barrios y las alertas de lluvia: la API no tiene esos datos y no se inventan.
+4. **Cada integrante, en su computador:**
+   - poner en su `.env` un `JWT_SECRET` de al menos 32 bytes;
+   - crear su usuario de oficina con `python -m app.utils.create_admin`;
+   - ejecutar `POST /api/riesgos/calcular` y luego `POST /api/plan/generar`.
+5. Tareas 11 a 14: confirmar su estado.
+
+**Después de las 10:00 a. m.:** documento de integración y pitch (tarea 16).
 
 ## 6. Cómo trabajamos con Git
 
