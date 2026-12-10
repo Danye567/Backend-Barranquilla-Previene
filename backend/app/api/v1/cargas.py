@@ -14,7 +14,7 @@ office_user = require_roles("oficina")
 
 
 @router.post("")
-async def upload_csv(
+async def upload_file(
     tipo_archivo: Literal["inmuebles", "hogares", "eventos"] = Form(...),
     archivo: UploadFile = File(...),
     confirmar: bool = Form(default=False),
