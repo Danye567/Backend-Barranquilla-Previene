@@ -84,7 +84,7 @@ VALUES
   ('ZI-05', 'Inundación Las Malvinas - El Pueblo', 'inundacion', 'Desbordamiento de cauce', 'Suroccidente', 'Las Malvinas, El Pueblo', 20),
   ('ZI-06', 'Inundación La Playa', 'inundacion', 'Desbordamiento de cauce', 'Riomar', 'La Playa', 25),
   ('ZI-07', 'Inundación ribereña Las Flores', 'inundacion', 'Desbordamiento del río Magdalena', 'Riomar', 'Las Flores', 40),
-  ('ZD-01', 'Ladera Campo Alegre', 'deslizamiento', 'Ladera suroccidental', 'Metropolitana', 'Campo Alegre', 35),
+  ('ZD-01', 'Ladera Campo Alegre', 'deslizamiento', 'Ladera Campo Alegre', 'Norte-Centro Histórico', 'Campo Alegre', 35),
   ('ZD-02', 'Ladera El Bosque', 'deslizamiento', 'Ladera suroccidental', 'Suroccidente', 'El Bosque', 35),
   ('ZD-03', 'Ladera Los Olivos - La Pradera', 'deslizamiento', 'Ladera suroccidental', 'Suroccidente', 'Los Olivos, La Pradera', 30),
   ('ZD-04', 'Ladera Nueva Colombia - Me Quejo', 'deslizamiento', 'Ladera suroccidental', 'Suroccidente', 'Nueva Colombia, Me Quejo', 30),

@@ -539,7 +539,7 @@ Si a alguien no le dan estos totales, su base de datos no está bien creada.
 
 Al calcular el riesgo, cada inmueble incompleto recibe una alerta `dato_faltante` si no la tenía. Se agregan 39, de hogares con SISBÉN "Sin encuesta", y las alertas quedan en 195 inmuebles. Si se recalcula, no se repiten.
 
-Los datos son sintéticos: los barrios existen, pero los inmuebles, hogares, zonas y eventos son inventados.
+Los datos son sintéticos: los barrios existen, pero los inmuebles, hogares, zonas y eventos son inventados. Las ubicaciones de Campo Alegre son aproximadas y se ajustaron dentro del límite oficial del POT; no representan direcciones ni inmuebles reales. La zona de amenaza ZD-01 también es simulada.
 
 ## 10. Nombres de los campos
 

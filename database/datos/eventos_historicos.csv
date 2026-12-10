@@ -1,9 +1,9 @@
 id_evento,fecha,tipo_evento,id_zona,barrio,latitud,longitud,lluvia_mm_24h,viviendas_afectadas,viviendas_destruidas,personas_afectadas,personas_heridas,atendido_por
 EVT-0046,2015-05-03,Inundación,ZI-02,Barrio Abajo,10.989778,-74.786913,93.9,1,0,4,0,Defensa Civil
 EVT-0093,2015-05-03,Deslizamiento,ZD-02,El Bosque,10.955762,-74.819685,127.9,2,0,6,0,Gestión del Riesgo
-EVT-0095,2015-05-04,Agrietamiento de viviendas,ZD-01,Campo Alegre,10.976092,-74.830013,50.1,8,0,32,0,Gestión del Riesgo
-EVT-0136,2015-05-04,Deslizamiento,ZD-01,Campo Alegre,10.976745,-74.829309,131.9,2,0,10,1,Defensa Civil
-EVT-0069,2015-05-25,Deslizamiento,ZD-01,Campo Alegre,10.974614,-74.830581,84.0,2,0,10,0,Bomberos
+EVT-0095,2015-05-04,Agrietamiento de viviendas,ZD-01,Campo Alegre,10.987871,-74.830935,50.1,8,0,32,0,Gestión del Riesgo
+EVT-0136,2015-05-04,Deslizamiento,ZD-01,Campo Alegre,10.988067,-74.830724,131.9,2,0,10,1,Defensa Civil
+EVT-0069,2015-05-25,Deslizamiento,ZD-01,Campo Alegre,10.987428,-74.831105,84.0,2,0,10,0,Bomberos
 EVT-0128,2015-05-28,Inundación,ZI-02,Barrio Abajo,10.989281,-74.786189,81.7,8,1,32,1,Gestión del Riesgo
 EVT-0045,2015-06-21,Deslizamiento,ZD-03,La Pradera,10.942813,-74.843634,63.1,5,1,25,2,Gestión del Riesgo
 EVT-0040,2015-09-21,Caída de muro,ZD-03,La Pradera,10.943836,-74.843024,70.1,5,1,25,1,Gestión del Riesgo
@@ -12,9 +12,9 @@ EVT-0104,2015-11-17,Arrastre por corriente,ZI-05,Las Malvinas,10.931134,-74.8376
 EVT-0097,2016-02-04,Incendio de cobertura vegetal,ZF-01,Villa San Pedro,10.925514,-74.846032,0.0,3,0,9,0,Gestión del Riesgo
 EVT-0008,2016-02-05,Arrastre por corriente,ZI-01,Rebolo,10.965885,-74.77741,82.3,1,0,4,1,Defensa Civil
 EVT-0051,2016-02-28,Encharcamiento,ZI-06,La Playa,11.039424,-74.851359,88.7,1,0,5,0,Bomberos
-EVT-0067,2016-04-25,Deslizamiento,ZD-01,Campo Alegre,10.977408,-74.830662,77.9,2,0,10,0,Defensa Civil
+EVT-0067,2016-04-25,Deslizamiento,ZD-01,Campo Alegre,10.988266,-74.831130,77.9,2,0,10,0,Defensa Civil
 EVT-0076,2016-05-23,Encharcamiento,ZI-05,Las Malvinas,10.928862,-74.838471,34.5,1,0,3,0,Gestión del Riesgo
-EVT-0114,2016-05-23,Deslizamiento,ZD-01,Campo Alegre,10.977412,-74.82923,106.1,1,0,3,0,Cruz Roja
+EVT-0114,2016-05-23,Deslizamiento,ZD-01,Campo Alegre,10.988267,-74.830700,106.1,1,0,3,0,Cruz Roja
 EVT-0115,2016-06-22,Inundación,ZI-04,Lipaya,10.947214,-74.808098,47.0,1,0,4,0,Gestión del Riesgo
 EVT-0024,2016-06-29,Inundación,ZI-03,Montes,10.974129,-74.79081,98.0,5,0,15,0,Gestión del Riesgo
 EVT-0139,2016-09-30,Arrastre por corriente,ZI-06,La Playa,11.031751,-74.85955,42.3,35,6,105,2,Bomberos
@@ -65,14 +65,14 @@ EVT-0106,2020-06-01,Agrietamiento de viviendas,ZD-02,El Bosque,10.957441,-74.819
 EVT-0127,2020-06-17,Deslizamiento,ZD-05,Carrizal,10.952595,-74.832454,87.1,1,0,4,1,Gestión del Riesgo
 EVT-0081,2020-08-05,Incendio de cobertura vegetal,ZF-01,Villa San Pedro,10.923865,-74.846472,0.0,2,0,10,0,Gestión del Riesgo
 EVT-0098,2020-09-15,Agrietamiento de viviendas,ZD-02,El Bosque,10.958354,-74.821296,135.8,3,0,12,1,Gestión del Riesgo
-EVT-0039,2020-11-19,Agrietamiento de viviendas,ZD-01,Campo Alegre,10.975705,-74.828918,50.2,1,0,3,0,Gestión del Riesgo
+EVT-0039,2020-11-19,Agrietamiento de viviendas,ZD-01,Campo Alegre,10.987755,-74.830606,50.2,1,0,3,0,Gestión del Riesgo
 EVT-0033,2020-12-25,Deslizamiento,ZD-04,Me Quejo,10.937341,-74.818027,53.7,12,0,36,0,Defensa Civil
 EVT-0010,2021-04-03,Caída de muro,ZD-05,Carrizal,10.952654,-74.832098,52.9,3,0,12,0,Gestión del Riesgo
 EVT-0105,2021-04-10,Inundación,ZI-02,Centro,10.993889,-74.793618,94.4,1,0,3,1,Gestión del Riesgo
 EVT-0129,2021-04-15,Inundación,ZI-04,Kennedy,10.941466,-74.820134,69.5,5,0,25,0,Bomberos
 EVT-0089,2021-05-10,Inundación,ZI-05,El Pueblo,10.933336,-74.833435,51.1,1,0,4,0,Cruz Roja
 EVT-0058,2021-05-20,Deslizamiento,ZD-04,Me Quejo,10.93678,-74.819929,81.7,20,1,80,0,Bomberos
-EVT-0066,2021-06-18,Deslizamiento,ZD-01,Campo Alegre,10.977081,-74.829999,64.3,1,0,5,1,Bomberos
+EVT-0066,2021-06-18,Deslizamiento,ZD-01,Campo Alegre,10.988168,-74.830931,64.3,1,0,5,1,Bomberos
 EVT-0027,2021-06-26,Deslizamiento,ZD-04,Me Quejo,10.93662,-74.818181,78.2,8,1,24,1,Defensa Civil
 EVT-0094,2021-09-02,Agrietamiento de viviendas,ZD-05,Carrizal,10.952735,-74.833063,107.4,1,0,5,0,Defensa Civil
 EVT-0078,2021-09-03,Agrietamiento de viviendas,ZD-05,Carrizal,10.951688,-74.834374,89.9,3,0,15,0,Bomberos
@@ -101,12 +101,12 @@ EVT-0053,2023-07-22,Incendio de cobertura vegetal,ZF-01,Villa San Pedro,10.92357
 EVT-0014,2023-09-16,Inundación,ZI-04,Kennedy,10.943186,-74.815912,60.4,3,0,12,0,Defensa Civil
 EVT-0086,2023-09-29,Inundación,ZI-04,Lipaya,10.950152,-74.803801,58.2,1,0,4,0,Defensa Civil
 EVT-0113,2023-11-01,Deslizamiento,ZD-02,El Bosque,10.956323,-74.819216,136.4,12,2,60,0,Bomberos
-EVT-0054,2023-11-02,Agrietamiento de viviendas,ZD-01,Campo Alegre,10.975312,-74.828825,132.2,35,1,105,0,Defensa Civil
+EVT-0054,2023-11-02,Agrietamiento de viviendas,ZD-01,Campo Alegre,10.987637,-74.830578,132.2,35,1,105,0,Defensa Civil
 EVT-0038,2023-11-11,Arrastre por corriente,ZI-01,Rebolo,10.971282,-74.781764,85.9,5,1,25,2,Gestión del Riesgo
 EVT-0070,2023-11-19,Inundación,ZI-05,El Pueblo,10.936235,-74.825664,77.6,20,3,80,0,Gestión del Riesgo
 EVT-0130,2023-11-29,Deslizamiento,ZD-02,El Bosque,10.957266,-74.821388,80.8,3,0,15,0,Gestión del Riesgo
 EVT-0015,2024-03-25,Deslizamiento,ZD-02,El Bosque,10.955791,-74.8185,136.3,1,0,5,0,Bomberos
-EVT-0074,2024-04-13,Deslizamiento,ZD-01,Campo Alegre,10.976997,-74.829386,108.4,35,6,140,1,Gestión del Riesgo
+EVT-0074,2024-04-13,Deslizamiento,ZD-01,Campo Alegre,10.988143,-74.830747,108.4,35,6,140,1,Gestión del Riesgo
 EVT-0075,2024-04-16,Deslizamiento,ZD-04,Me Quejo,10.937484,-74.819157,73.8,1,0,5,0,Gestión del Riesgo
 EVT-0063,2024-04-21,Agrietamiento de viviendas,ZD-02,El Bosque,10.957239,-74.818573,85.7,3,0,12,0,Gestión del Riesgo
 EVT-0088,2024-04-27,Inundación,ZI-01,La Chinita,10.971314,-74.783464,61.6,3,0,9,1,Cruz Roja
@@ -120,7 +120,7 @@ EVT-0060,2024-09-17,Inundación,ZI-06,La Playa,11.029,-74.865038,72.8,3,0,15,2,D
 EVT-0019,2024-10-02,Arrastre por corriente,ZI-04,Kennedy,10.946545,-74.809054,70.0,2,0,6,0,Gestión del Riesgo
 EVT-0073,2024-10-03,Arrastre por corriente,ZI-06,La Playa,11.041338,-74.850452,44.4,5,0,20,0,Gestión del Riesgo
 EVT-0004,2024-10-07,Encharcamiento,ZI-05,El Pueblo,10.939888,-74.820375,79.0,5,1,20,0,Bomberos
-EVT-0132,2024-11-05,Deslizamiento,ZD-01,Campo Alegre,10.975307,-74.831363,48.8,1,0,5,0,Bomberos
+EVT-0132,2024-11-05,Deslizamiento,ZD-01,Campo Alegre,10.987636,-74.831340,48.8,1,0,5,0,Bomberos
 EVT-0071,2024-11-24,Agrietamiento de viviendas,ZD-03,Los Olivos,10.941937,-74.843377,36.1,2,0,8,1,Cruz Roja
 EVT-0036,2025-04-16,Arrastre por corriente,ZI-02,Centro,10.989971,-74.787909,99.8,3,0,12,0,Gestión del Riesgo
 EVT-0126,2025-06-24,Agrietamiento de viviendas,ZD-05,Carrizal,10.954068,-74.833597,131.4,1,0,4,0,Defensa Civil

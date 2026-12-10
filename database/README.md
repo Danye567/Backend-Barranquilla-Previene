@@ -6,7 +6,7 @@ Esta guía crea la base de datos desde cero en un computador con XAMPP. Son 8 pa
 
 1. Abre el panel de XAMPP y presiona **Start** en **Apache** y en **MySQL**.
 2. Entra a phpMyAdmin. Suele ser `http://localhost/phpmyadmin`; si Apache usa otro puerto, agrégalo, por ejemplo `http://localhost:8080/phpmyadmin`.
-3. Usa los CSV originales. No los abras ni los guardes en Excel.
+3. Usa los CSV preparados del proyecto. No los abras ni los guardes en Excel.
 
 Para ejecutar un archivo `.sql` hay dos formas que dan el mismo resultado: importarlo en la pestaña **Importar**, o pegar todo su contenido en la pestaña **SQL** y presionar **Continuar**.
 
@@ -18,6 +18,8 @@ Para ejecutar un archivo `.sql` hay dos formas que dan el mismo resultado: impor
 | `datos/` | Los tres CSV que se importan y el mapa de zonas | 3 |
 | `03_limpieza.sql` | Corrige los datos y los pasa a las tablas finales | 4 |
 | `06_comprobacion.sql` | Verifica los totales | 5 y 8 |
+| `07_corregir_geografia_campo_alegre.sql` | Ajusta la geografía sintética de Campo Alegre | Después del paso 4 o de restaurar un respaldo |
+| `datos/barrios_barranquilla_pot.geojson` | Límite oficial POT usado como referencia | Referencia, no se importa |
 | `04_tablas_sistema.sql` | Crea las tablas propias del sistema | 6 |
 | `05_alertas.sql` | Genera las alertas de calidad | 7 |
 | `respaldo_completo.sql` | Copia de la base ya terminada | Plan B |
@@ -85,6 +87,8 @@ UNION ALL SELECT 'tmp_eventos', COUNT(*) FROM tmp_eventos;
 
 **Qué hace:** quita 5 duplicados, corrige 3 coordenadas invertidas, unifica 6 barrios en mayúsculas y conserva vacíos los 37 datos que faltan. Las tablas temporales no cambian.
 
+Ejecuta también `07_corregir_geografia_campo_alegre.sql`. Es idempotente y actualiza las tablas finales (y las temporales si existen) para que los puntos y la zona sintéticos de Campo Alegre queden dentro del límite oficial POT.
+
 ## Paso 5. Comprobar los datos
 
 **Archivo:** `06_comprobacion.sql`, pero solo después del paso 7. Por ahora usa esta versión corta:
@@ -139,10 +143,14 @@ Después, genera el plan (`POST /api/plan/generar`). `plan_zonas` debe quedar co
 ## Plan B: si algo falla o no hay tiempo
 
 `respaldo_completo.sql` contiene las 10 tablas ya limpias y con las alertas. Haz el paso 1, haz clic en `barranquilla_previene` e importa ese archivo. Reemplaza los pasos 2 a 7. No trae las tablas temporales.
+Después de importarlo, ejecuta `07_corregir_geografia_campo_alegre.sql` para aplicar el ajuste geográfico.
 
 ## Exportación completa de XAMPP
 
 `respaldo_xampp_completo.sql` es la exportación de las 13 tablas de esta guía, con sus datos actuales e incluyendo las tres tablas temporales. Impórtala desde phpMyAdmin con **Importar** para restaurar la base completa. Al hacerlo se reemplazan las tablas del mismo nombre, incluidos usuarios, visitas y resultados; no la importes sobre una base que tenga cambios que quieras conservar.
+Después de restaurarla, ejecuta `07_corregir_geografia_campo_alegre.sql`; el script también ajusta las tablas temporales cuando están presentes.
+
+Las viviendas, eventos y zonas siguen siendo sintéticos. Sus coordenadas de Campo Alegre son aproximadas y se acomodaron de forma reproducible dentro del polígono oficial del POT; no representan direcciones ni inmuebles reales. El polígono de amenaza ZD-01 también es simulado. Fuente del límite: [Mapa de Barrios de Barranquilla según el POT](https://www.datos.gov.co/d/qui6-qeux), Alcaldía Distrital de Barranquilla, licencia CC BY-SA 4.0.
 
 ## Si sale un error
 
