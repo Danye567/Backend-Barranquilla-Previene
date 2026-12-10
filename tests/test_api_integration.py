@@ -58,6 +58,7 @@ def test_private_endpoints_require_login(api_client):
     for path in (
         "/api/inmuebles",
         "/api/hogares",
+        "/api/hogares/consentimiento-por-zona",
         "/api/usuarios",
         "/api/alertas",
         "/api/indicadores",
@@ -65,7 +66,6 @@ def test_private_endpoints_require_login(api_client):
     ):
         response = api_client.get(path)
         assert response.status_code == 401, (path, response.text)
-
 
 def test_office_read_routes_work_against_existing_database(api_client):
     app = api_client.app
@@ -81,6 +81,7 @@ def test_office_read_routes_work_against_existing_database(api_client):
             "/api/usuarios",
             "/api/inmuebles?page_size=5",
             "/api/hogares?page_size=5",
+            "/api/hogares/consentimiento-por-zona",
             "/api/zonas",
             "/api/eventos",
             "/api/alertas",
@@ -96,6 +97,14 @@ def test_office_read_routes_work_against_existing_database(api_client):
         for path in paths:
             response = api_client.get(path)
             assert response.status_code == 200, (path, response.text[:300])
+        assert api_client.get("/api/mis-visitas/999999").status_code == 403
+        consent = api_client.get("/api/hogares/consentimiento-por-zona")
+        assert consent.status_code == 200
+        assert all(
+            set(row) == {"id_zona", "hogares_consentidos"}
+            and isinstance(row["hogares_consentidos"], int)
+            for row in consent.json()["data"]
+        )
     finally:
         app.dependency_overrides.clear()
 
@@ -111,6 +120,7 @@ def test_field_role_sees_only_own_visit_routes(api_client):
     }
     try:
         assert api_client.get("/api/mis-visitas").status_code == 200
+        assert api_client.get("/api/mis-visitas/999999").status_code == 404
         assert api_client.get("/api/historial").status_code == 200
         assert api_client.get("/api/usuarios").status_code == 403
     finally:

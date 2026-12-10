@@ -114,6 +114,57 @@ def list_my_visits(
     )
 
 
+@router.get("/mis-visitas/{visit_id}")
+def get_my_visit_details(
+    visit_id: int,
+    session: Session = Depends(get_db),
+    tables: dict = Depends(get_tables),
+    user: dict = Depends(field_user),
+) -> dict:
+    visit = session.execute(
+        select(tables["visitas"]).where(
+            tables["visitas"].c.id_visita == visit_id,
+            tables["visitas"].c.id_usuario == user["id_usuario"],
+        )
+    ).mappings().one_or_none()
+    if visit is None:
+        raise HTTPException(status_code=404, detail="Visita no encontrada o no asignada a este funcionario.")
+
+    property_row = session.execute(
+        select(tables["inmuebles"]).where(
+            tables["inmuebles"].c.id_inmueble == visit["id_inmueble"]
+        )
+    ).mappings().one()
+    household_rows = session.execute(
+        select(
+            tables["hogares"].c.id_hogar,
+            tables["hogares"].c.num_personas,
+            tables["hogares"].c.menores_5,
+            tables["hogares"].c.adultos_mayores,
+            tables["hogares"].c.personas_discapacidad,
+            tables["hogares"].c.acepta_notificaciones,
+        ).where(tables["hogares"].c.id_inmueble == visit["id_inmueble"])
+    ).mappings().all()
+    return success(
+        {
+            "visita": dict(visit),
+            "inmueble": {
+                field: property_row[field]
+                for field in (
+                    "id_inmueble",
+                    "direccion_aprox",
+                    "barrio",
+                    "localidad",
+                    "material_predominante",
+                    "estado_estructural",
+                    "tiene_alcantarillado",
+                )
+            },
+            "hogares": [dict(row) for row in household_rows],
+        }
+    )
+
+
 @router.put("/visitas/{visit_id}")
 def update_visit(
     visit_id: int,

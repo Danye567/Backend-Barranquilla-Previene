@@ -69,9 +69,10 @@ Las cuentas nuevas se crean con `POST /api/usuarios`; no se puede borrar una cue
 | `GET /api/publico/zonas`, `GET /api/publico/estadisticas` | Público; solo geometría y agregados |
 | `POST /api/login`, `POST /api/logout`, `GET /api/sesion` | Login/logout público; sesión autenticada |
 | `/api/usuarios`, `/api/inmuebles`, `/api/hogares`, `/api/zonas`, `/api/eventos` | Oficina |
+| `GET /api/hogares/consentimiento-por-zona` | Oficina; solo totales de hogares que aceptaron notificaciones |
 | `/api/alertas`, `/api/resultados.csv`, `/api/dashboard`, `/api/indicadores` | Oficina |
 | `GET /api/mapa` | Oficina; inmuebles, eventos y geografía |
-| `/api/visitas`, `GET /api/mis-visitas`, `PUT /api/visitas/{id}` | Oficina asigna; campo actualiza sus visitas |
+| `/api/visitas`, `GET /api/mis-visitas`, `GET /api/mis-visitas/{id}`, `PUT /api/visitas/{id}` | Oficina asigna; campo consulta y actualiza solo sus visitas |
 | `/api/historial` | Oficina o funcionario para sus propias visitas |
 | `GET /api/riesgos`, `POST /api/riesgos/calcular` | Oficina; consulta y recalcula resultados persistidos |
 | `/api/plan` | Oficina; planes ya almacenados |

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import insert, select
+from sqlalchemy import func, insert, select
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_tables, require_roles
@@ -12,6 +12,26 @@ from app.services.hogares import refresh_property_totals
 
 router = APIRouter(prefix="/hogares", tags=["hogares"])
 office_user = require_roles("oficina")
+
+
+@router.get("/consentimiento-por-zona")
+def count_notification_consent_by_zone(
+    session: Session = Depends(get_db),
+    tables: dict = Depends(get_tables),
+    _: dict = Depends(office_user),
+) -> dict:
+    households = tables["hogares"]
+    properties = tables["inmuebles"]
+    rows = session.execute(
+        select(
+            properties.c.id_zona,
+            func.count(households.c.id_hogar).label("hogares_consentidos"),
+        )
+        .select_from(households.join(properties, households.c.id_inmueble == properties.c.id_inmueble))
+        .where(households.c.acepta_notificaciones.is_(True))
+        .group_by(properties.c.id_zona)
+    ).mappings().all()
+    return success([dict(row) for row in rows])
 
 
 @router.get("")
