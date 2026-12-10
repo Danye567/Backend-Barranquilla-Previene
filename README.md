@@ -79,6 +79,10 @@ Las cuentas nuevas se crean con `POST /api/usuarios`; no se puede borrar una cue
 
 Las respuestas exitosas usan `{"data": ...}` y las listas incluyen `meta` con paginación. Los errores se devuelven bajo `{"error": ...}`.
 
+Hay ejemplos de solicitudes y respuestas para las rutas de `PLAN.md` en
+[`docs/ejemplos_api.md`](docs/ejemplos_api.md). El aporte técnico del backend al
+documento de integración está en [`docs/aporte_integracion_backend.md`](docs/aporte_integracion_backend.md).
+
 Para una carga masiva, `POST /api/cargas` recibe `tipo_archivo`, `archivo` y `confirmar` como `multipart/form-data`. Primero envía `confirmar=false` para revisar filas y errores; luego vuelve a enviar el archivo con `confirmar=true`. La segunda solicitud valida de nuevo el archivo y solo inserta si todas las filas y relaciones son válidas. Las filas existentes no se sobrescriben.
 
 ## Modelo de riesgo y limitaciones
@@ -86,8 +90,8 @@ Para una carga masiva, `POST /api/cargas` recibe `tipo_archivo`, `archivo` y `co
 El equipo aprobó los valores y reglas del modelo descritos en el [`PLAN.md`](PLAN.md) y en el documento `modelo_riesgo.pdf`. `POST /api/riesgos/calcular` calcula los inmuebles y hace un upsert transaccional en `resultados_riesgo`; una nueva ejecución actualiza los resultados sin alterar el esquema. Los datos incompletos conservan su bandera y explicación, y crean una alerta de calidad pendiente si todavía no existe una alerta pendiente para ese inmueble.
 
 - La asignación de visitas sigue siendo manual mediante `POST /api/visitas`, que requiere un usuario de campo activo. El cálculo informa cuántas visitas quedan por asignar, pero no asigna funcionarios ni crea visitas ficticias.
-- `POST /api/plan/generar` y `GET /api/plan/simulacion` siguen respondiendo `409`: las medidas, sus efectos y el orden de intervención aún requieren aprobación.
-- Al completar una visita se guardan los cambios y el historial; los resultados de riesgo se recalculan al ejecutar `POST /api/riesgos/calcular`.
+- Después de calcular los riesgos, ejecuta `POST /api/plan/generar` para guardar el plan aprobado por zona. `GET /api/plan/simulacion` calcula el escenario con los datos actuales sin guardarlo.
+- Al completar una visita se guardan los cambios y el historial, y el backend recalcula los resultados de riesgo en la misma operación.
 - Los indicadores y el mapa indican si hay resultados reales almacenados; no tratan la ausencia de resultados como una evaluación de riesgo cero.
 - `historial_cambios` solo puede registrar cambios ligados a una visita porque así exige la FK existente. El esquema no permite una bitácora general de CRUD sin una migración aprobada.
 - Los totales derivados del inmueble se recalculan desde las filas de hogares al crear/editar hogares y al guardar una visita.

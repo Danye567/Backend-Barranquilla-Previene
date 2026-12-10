@@ -170,7 +170,7 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 - [x] **5. Proyecto de pantallas** · Danielis
   - Necesita: 1
   - Listo cuando: los demás lo descargan y lo abren en su computador
-- [ ] **6. Acordar los ejemplos de la API** · Isaac, José y Danielis
+- [x] **6. Acordar los ejemplos de la API** · Isaac, José y Danielis
   - Necesita: las secciones 10 y 11 de este plan
   - Listo cuando: hay un JSON de ejemplo por ruta y las pantallas pueden avanzar con datos de prueba
 
@@ -200,13 +200,13 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 
 ### Etapa 4. Completar (miércoles en la noche)
 
-- [ ] **13. Calidad de datos y visitas** · Servidor parte B y Danielis
+- [x] **13. Calidad de datos y visitas** · Servidor parte B y Danielis
   - Necesita: 8 y 11
   - Listo cuando: se asigna una visita, se guarda el dato y cambia el puntaje
-- [ ] **14. Carga masiva** · Servidor parte B y Danielis
+- [x] **14. Carga masiva** · Servidor parte B y Danielis
   - Necesita: 11
   - Listo cuando: muestra los errores del archivo antes de guardar
-- [ ] **15. Bonus: ficha para la familia** · Danielis
+- [x] **15. Bonus: ficha para la familia** · Danielis
   - Necesita: 9
   - Listo cuando: funciona en la demo
 
@@ -290,7 +290,7 @@ Si `git pull` muestra un conflicto, no se borra el código del otro: se llama al
 
 **No alcanza antes de las 10:00 a. m. y se recorta:** pantallas de visitas, carga masiva y funcionario de campo. Sus rutas ya existen en el servidor y en la demo se muestran desde `http://localhost:8000/docs`.
 
-**Abiertas:** tareas 1 y 6 (confirmar con su responsable), 13 a 15 (solo en el servidor) y 16.
+**Abiertas:** tareas 1 y 16.
 
 ## 6. Cómo trabajamos con Git
 
