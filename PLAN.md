@@ -234,7 +234,7 @@ Se recorta en este orden: publicar en internet, bonus, gráficos, filtros secund
 
 **No se recorta:** mapa, explicación del puntaje, plan, simulación ni separación de roles.
 
-### Estado al jueves 10, 9:00 a. m.
+### Estado al jueves 10, 9:30 a. m.
 
 **Si eres un agente o un integrante que acaba de hacer `git pull`, empieza aquí.**
 
@@ -252,13 +252,41 @@ Se recorta en este orden: publicar en internet, bonus, gráficos, filtros secund
 4. Pantallas, desde `frontend/BARRANQUILLA-PREVIENE/frontend`: `npm install` (solo la primera vez) y `npm run dev`.
 5. Solo la primera vez: un `JWT_SECRET` de al menos 32 caracteres en el `.env`, `python -m app.utils.create_admin`, y después `POST /api/riesgos/calcular` y `POST /api/plan/generar`.
 
-**Qué hace cada uno hasta la entrega:**
+**Reparto de las pantallas por ventana.** Cada archivo tiene un solo dueño. Para cambiar un archivo de otro, se le avisa primero por WhatsApp. Las rutas son dentro de `BARRANQUILLA-PREVIENE/frontend/src/`.
 
-| Quién | Tarea |
+| Quién | Ventanas | Sus archivos |
+|---|---|---|
+| Danielis y José | Toda la vista pública (Inicio, Mapa de zonas, Barrios, Alertas de lluvia, ¿Qué hacer?), Ingreso, encabezado y menú. "Alertas de lluvia" del panel de oficina. README del frontend | `modules/publico/*`, `modules/auth/pages/*`, `modules/dashboard/pages/Home.tsx`, los `nav.ts`, `modules/funcionario/vistas/AlertasLluvia.tsx`, el CSS general (`index.css`, `App.css`, `dashboard.css`, `funcionario.css`, `publico.css`) y `README.md` |
+| Isaac | Mapa y detalle (con la ficha), ficha imprimible para la familia y Lista priorizada. Errores del servidor | `modules/funcionario/vistas/MapaDetalle.tsx`, `Ficha.tsx`, `ListaPriorizada.tsx`, `Filtros.tsx` y `contexto.ts`, `modules/funcionario/MapaInmuebles.tsx`. En el backend, `backend/` |
+| Anthony | Plan por zona, Indicadores y metas, Modelo y calidad, notificaciones. Conexión con el servidor: quien necesite un dato nuevo se lo pide | `modules/planificacion/*`, `modules/funcionario/vistas/Indicadores.tsx`, `ModeloCalidad.tsx`, `modules/funcionario/Notificaciones.tsx`, `modules/funcionario/datos.ts`, `modules/funcionario/FuncionarioPanel.tsx`, `services/api.ts` |
+
+- `modules/funcionario/vistas/comunes.tsx` (insignia de nivel, tarjetas y barras) lo usa cualquiera. Para cambiarlo, se avisa al grupo.
+- Los estilos nuevos de una ventana van en un archivo `.css` propio de esa ventana. Los cambios al CSS general se le piden a Danielis.
+- Si una ventana necesita un dato que el servidor no envía, se le pide a Anthony; si hay un error en el servidor, a Isaac. No se agregan archivos de datos al frontend.
+
+**Ciclo de Git hasta la entrega.** Se trabaja directo en `main`, sin pull request, cada 20 o 30 minutos:
+
+```bash
+git pull
+npm run build          # en BARRANQUILLA-PREVIENE/frontend: debe terminar sin errores
+git add BARRANQUILLA-PREVIENE
+git commit -m "Qué cambió"
+git pull
+git push
+```
+
+Si `git pull` muestra un conflicto, no se borra el código del otro: se llama al dueño del archivo. Nadie usa `git push --force`.
+
+**Cómo se reporta un detalle:** por WhatsApp, con el formato `[Ventana] – qué pasa – a quién le toca`. Por ejemplo: `[Lista priorizada] – la columna "Principal causa" se corta – Isaac`.
+
+**Horarios del jueves:**
+
+| Hora | Regla |
 |---|---|
-| Danielis y José | Ajustes visuales y técnicos de las pantallas sobre los datos reales. README del frontend. Decidir si "Alertas de lluvia" se oculta o queda con el aviso. Después de las 10:00 a. m., DoraHacks y ensayo de la demo |
-| Isaac | Corregir los errores del servidor que aparezcan en las pruebas. Repasar el README del backend |
-| Anthony | Documento de integración, archivo de resultados y pitch (tarea 16) |
+| Hasta las 10:00 a. m. | Funciones y ajustes |
+| 10:00 a. m. a 12:00 m. | Solo correcciones y diseño, nada nuevo |
+| 12:00 m. | Último `git push` de pantallas. Después solo se arregla lo que esté roto en la demo |
+| Después del almuerzo | Documento de integración, DoraHacks y ensayo del pitch |
 
 **No alcanza antes de las 10:00 a. m. y se recorta:** pantallas de visitas, carga masiva y funcionario de campo. Sus rutas ya existen en el servidor y en la demo se muestran desde `http://localhost:8000/docs`.
 
