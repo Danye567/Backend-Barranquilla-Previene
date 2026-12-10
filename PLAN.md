@@ -164,10 +164,10 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 - [x] **3. Cerrar el modelo de riesgo** · Anthony propone, todos aprueban
   - Necesita: nada
   - Listo cuando: cada valor y cada peso está escrito con su razón, y se puede calcular una casa a mano
-- [ ] **4. Servidor encendido** · Isaac y José
+- [x] **4. Servidor encendido** · Isaac y José
   - Necesita: 1, 2 y la decisión del lenguaje
   - Listo cuando: una ruta de prueba responde con un dato leído de MySQL
-- [ ] **5. Proyecto de pantallas** · Danielis
+- [x] **5. Proyecto de pantallas** · Danielis
   - Necesita: 1
   - Listo cuando: los demás lo descargan y lo abren en su computador
 - [ ] **6. Acordar los ejemplos de la API** · Isaac, José y Danielis
@@ -176,7 +176,7 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 
 ### Etapa 2. Conectar (miércoles, primera meta del día)
 
-- [ ] **7. Una casa de punta a punta** · Todos
+- [x] **7. Una casa de punta a punta** · Todos
   - Necesita: 2, 4 y 5
   - Listo cuando: la casa INM-00002 sale de MySQL, pasa por el servidor y se ve en la pantalla
 
@@ -185,16 +185,16 @@ Marca la casilla con `[x]` en el mismo pull request que termina la tarea.
 - [x] **8. Calcular el riesgo** · Anthony
   - Necesita: 2, 3 y la decisión del lenguaje
   - Listo cuando: tres casas dan lo mismo que a mano, y los 910 inmuebles tienen puntaje, nivel, posición y explicación
-- [ ] **9. Mapa, lista y ficha** · Danielis y servidor parte A
+- [x] **9. Mapa, lista y ficha** · Danielis y servidor parte A
   - Necesita: 6 para empezar, 8 para terminar
   - Listo cuando: se filtra, se abre una casa y se entiende su puntaje
 - [x] **10. Plan y simulación** · Anthony y servidor parte A
   - Necesita: 8
   - Listo cuando: las 14 zonas tienen medida, orden y justificación, y se sabe cuántos críticos bajan de nivel
-- [ ] **11. Ingreso, roles y vista pública** · Servidor parte B y Danielis
+- [x] **11. Ingreso, roles y vista pública** · Servidor parte B y Danielis
   - Necesita: 4 para empezar, 8 para los totales
   - Listo cuando: sin ingresar no se obtiene ningún dato de hogares, ni siquiera llamando a la API directamente
-- [ ] **12. Indicadores** · Servidor parte A y Danielis
+- [x] **12. Indicadores** · Servidor parte A y Danielis
   - Necesita: 8 y 10
   - Listo cuando: los totales coinciden con los de la base de datos
 
@@ -234,25 +234,35 @@ Se recorta en este orden: publicar en internet, bonus, gráficos, filtros secund
 
 **No se recorta:** mapa, explicación del puntaje, plan, simulación ni separación de roles.
 
-### Estado al miércoles 9 en la noche
+### Estado al jueves 10, 9:00 a. m.
 
-**Listo:**
-- Tareas 2, 3, 8 y 10. La 10 está en el PR de la rama `datos/plan-simulacion` del backend.
-- Conexión del frontend con la API, en el PR de la rama `frontend/conexion-api` del frontend: proxy de Vite hacia el servidor, ingreso real con cookie, botón Salir, panel de oficina solo para el rol `oficina` y la pestaña "Plan por zona" con datos reales.
+**Si eres un agente o un integrante que acaba de hacer `git pull`, empieza aquí.**
 
-**Por confirmar con su responsable:** tareas 1, 4, 5 y 7.
+**Listo y en `main` de los dos repositorios:**
+- Tareas 2 a 5 y 7 a 12. El servidor tiene todas las rutas de la [sección 11](#11-rutas-de-la-api).
+- **Todas las pantallas leen datos reales del servidor.** El panel de funcionarios usa `/api/mapa`, `/api/riesgos`, `/api/plan`, `/api/plan/simulacion`, `/api/indicadores` y `/api/alertas`. La vista pública usa `/api/publico/zonas` y `/api/publico/barrios`. La pestaña "Plan por zona" usa `/api/plan`.
+- Se borraron `funcionario.json` y `publico.json`. El frontend ya no lleva datos de inmuebles ni de hogares: **no se vuelven a agregar archivos de datos al frontend.**
+- Las pantallas muestran solo lo que calcula el modelo aprobado: 109 críticos, 880 personas en crítico y 61 críticos que bajan con el plan. Se quitaron los costos, las fases y el escenario conservador del modelo anterior, porque no se calculan.
+- No hay datos de lluvia. Las pestañas "Alertas de lluvia" muestran un aviso y no inventan cifras.
 
-**Falta para el jueves antes de las 10:00 a. m.:**
-1. Revisar y unir los dos PR.
-2. **Privacidad (R8 y tareas 9, 11 y 12).** El panel de funcionarios lee `funcionario.json`, que va dentro del frontend. Cualquiera puede descargarlo sin ingresar, y trae los 910 inmuebles con dirección, coordenadas y personas vulnerables. Sus cifras salen de otro modelo: 43 críticos, cuando el aprobado da 109. Hay que pasar el panel a `/api/mapa`, `/api/inmuebles` e `/api/indicadores` y borrar el JSON.
-3. **Vista pública.** Lee `publico.json` en lugar de `GET /api/publico/zonas`. A la ruta le faltan `total_altos`, `orden` y `medida`, que se toman de `plan_zonas`, y `total_personas` llega como texto en lugar de número. Hay que decidir qué hacer con los barrios y las alertas de lluvia: la API no tiene esos datos y no se inventan.
-4. **Cada integrante, en su computador:**
-   - poner en su `.env` un `JWT_SECRET` de al menos 32 bytes;
-   - crear su usuario de oficina con `python -m app.utils.create_admin`;
-   - ejecutar `POST /api/riesgos/calcular` y luego `POST /api/plan/generar`.
-5. Tareas 11 a 14: confirmar su estado.
+**Cómo arrancar en cada computador:**
+1. En `backend` y en `frontend`: `git switch main` y `git pull`.
+2. Encender MySQL en XAMPP.
+3. Servidor, desde `backend/backend`: `python -m uvicorn app.main:app --port 8000 --reload`.
+4. Pantallas, desde `frontend/BARRANQUILLA-PREVIENE/frontend`: `npm install` (solo la primera vez) y `npm run dev`.
+5. Solo la primera vez: un `JWT_SECRET` de al menos 32 caracteres en el `.env`, `python -m app.utils.create_admin`, y después `POST /api/riesgos/calcular` y `POST /api/plan/generar`.
 
-**Después de las 10:00 a. m.:** documento de integración y pitch (tarea 16).
+**Qué hace cada uno hasta la entrega:**
+
+| Quién | Tarea |
+|---|---|
+| Danielis y José | Ajustes visuales y técnicos de las pantallas sobre los datos reales. README del frontend. Decidir si "Alertas de lluvia" se oculta o queda con el aviso. Después de las 10:00 a. m., DoraHacks y ensayo de la demo |
+| Isaac | Corregir los errores del servidor que aparezcan en las pruebas. Repasar el README del backend |
+| Anthony | Documento de integración, archivo de resultados y pitch (tarea 16) |
+
+**No alcanza antes de las 10:00 a. m. y se recorta:** pantallas de visitas, carga masiva y funcionario de campo. Sus rutas ya existen en el servidor y en la demo se muestran desde `http://localhost:8000/docs`.
+
+**Abiertas:** tareas 1 y 6 (confirmar con su responsable), 13 a 15 (solo en el servidor) y 16.
 
 ## 6. Cómo trabajamos con Git
 
@@ -513,7 +523,8 @@ Si necesitas un campo nuevo, primero se agrega aquí.
 
 | Pantalla | Campos |
 |---|---|
-| Consulta pública | `id_zona`, `nombre_zona`, `tipo_amenaza`, `localidad`, `total_inmuebles`, `total_personas`, `total_criticos` |
+| Consulta pública: zonas | `id_zona`, `nombre_zona`, `tipo_amenaza`, `localidad`, `barrios`, `nivel_amenaza`, `total_inmuebles`, `total_personas`, `total_criticos`, `total_altos`, `orden`, `medida` |
+| Consulta pública: barrios | `barrio`, `localidad`, `zonas`, `total_inmuebles`, `total_alto_o_critico`, `pct_alto_o_critico`. Si `total_alto_o_critico` es menor que 5, llega vacío y la pantalla muestra "menos de 5" |
 | Ingreso | `usuario`, `contrasena`, `rol`. La base solo guarda `contrasena_hash` |
 | Mapa y ficha: ubicación | `id_inmueble`, `direccion_aprox`, `barrio`, `localidad`, `latitud`, `longitud`, `id_zona` |
 | Mapa y ficha: amenaza | `tipo_amenaza`, `nivel_amenaza`, `distancia_cauce_m`, `distancia_vegetacion_m`, `pendiente_terreno_pct` |
@@ -560,7 +571,8 @@ Los polígonos de las zonas y los cauces no están en la base. Se leen de `zonas
 
 | Ruta | Quién puede usarla | Qué hace |
 |---|---|---|
-| `GET /api/publico/zonas` | Cualquiera | Zonas en GeoJSON con totales |
+| `GET /api/publico/zonas` | Cualquiera | Zonas y cauces en GeoJSON, con totales y la medida del plan |
+| `GET /api/publico/barrios` | Cualquiera | Totales por barrio; oculta las cifras menores que 5 |
 | `POST /api/login` | Cualquiera | Inicia la sesión |
 | `GET /api/inmuebles` | `oficina` | Lista priorizada, con filtros |
 | `GET /api/inmuebles/{id}` | `oficina` | Ficha y explicación del puntaje |
