@@ -5,7 +5,7 @@ SET NAMES utf8mb4;
 START TRANSACTION;
 DROP TEMPORARY TABLE IF EXISTS _fix_campo_alegre_inmuebles;
 DROP TEMPORARY TABLE IF EXISTS _fix_campo_alegre_eventos;
-CREATE TEMPORARY TABLE _fix_campo_alegre_inmuebles (id_inmueble VARCHAR(12) PRIMARY KEY, latitud DECIMAL(9,6) NOT NULL, longitud DECIMAL(9,6) NOT NULL);
+CREATE TEMPORARY TABLE _fix_campo_alegre_inmuebles (id_inmueble VARCHAR(12) PRIMARY KEY, latitud DECIMAL(9,6) NOT NULL, longitud DECIMAL(9,6) NOT NULL) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 INSERT INTO _fix_campo_alegre_inmuebles (id_inmueble, latitud, longitud) VALUES
   ('INM-00481', 10.987758, -74.831573),
   ('INM-00482', 10.988305, -74.829876),
@@ -77,7 +77,7 @@ INSERT INTO _fix_campo_alegre_inmuebles (id_inmueble, latitud, longitud) VALUES
   ('INM-00548', 10.987748, -74.831431),
   ('INM-00549', 10.987345, -74.830268),
   ('INM-00550', 10.987950, -74.831317);
-CREATE TEMPORARY TABLE _fix_campo_alegre_eventos (id_evento VARCHAR(12) PRIMARY KEY, latitud DECIMAL(9,6) NOT NULL, longitud DECIMAL(9,6) NOT NULL);
+CREATE TEMPORARY TABLE _fix_campo_alegre_eventos (id_evento VARCHAR(12) PRIMARY KEY, latitud DECIMAL(9,6) NOT NULL, longitud DECIMAL(9,6) NOT NULL) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 INSERT INTO _fix_campo_alegre_eventos (id_evento, latitud, longitud) VALUES
   ('EVT-0095', 10.987871, -74.830935),
   ('EVT-0136', 10.988067, -74.830724),
